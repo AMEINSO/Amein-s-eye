@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+html,
+body {
+  background: #050505;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+section[id] {
+  scroll-margin-top: 96px;
+}
+
+/* scroll cue line beside the hero, as in the deck's index.html */
+@keyframes cue {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  50% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  51% {
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-\[cue_2\.2s_ease-in-out_infinite\] {
+    animation: none;
+  }
+}
+
+/* slow breathing zoom on the intro eye, so stills read as moving footage */
+@keyframes eye-breathe {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+
+.eye-layer {
+  animation: eye-breathe 9s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eye-layer {
+    animation: none;
+  }
+}
+
+::selection {
+  background: #dc2626;
+  color: #ffffff;
+}
