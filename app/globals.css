@@ -24,21 +24,6 @@ section[id] {
   scroll-margin-top: 96px;
 }
 
-/* full-screen frames never clip their content: they grow with it */
-@media (min-width: 1024px) {
-  section[id^='part-'],
-  #legal {
-    height: 100svh;
-    min-height: fit-content;
-  }
-}
-
-/* on short desktop screens, keep the legal frame on one screen */
-@media (min-width: 1024px) and (max-height: 800px) {
-  .legal-detail {
-    display: none;
-  }
-}
 
 /* full-screen sections start at the very top of the viewport */
 #parts,
