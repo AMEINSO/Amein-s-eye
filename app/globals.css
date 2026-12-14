@@ -24,6 +24,22 @@ section[id] {
   scroll-margin-top: 96px;
 }
 
+/* full-screen frames never clip their content: they grow with it */
+@media (min-width: 1024px) {
+  section[id^='part-'],
+  #legal {
+    height: 100svh;
+    min-height: fit-content;
+  }
+}
+
+/* on short desktop screens, keep the legal frame on one screen */
+@media (min-width: 1024px) and (max-height: 800px) {
+  .legal-detail {
+    display: none;
+  }
+}
+
 /* full-screen sections start at the very top of the viewport */
 #parts,
 #legal,
@@ -91,7 +107,7 @@ section[id^='part-'] {
 @keyframes panel-in {
   from {
     opacity: 0;
-    transform: translateY(24px) scale(0.985);
+    transform: translateY(18px) scale(0.99);
   }
   to {
     opacity: 1;
@@ -101,7 +117,7 @@ section[id^='part-'] {
 
 @media (prefers-reduced-motion: reduce) {
   .animate-\[fade-in_180ms_ease-out\],
-  .animate-\[panel-in_240ms_cubic-bezier\(0\.22\,1\,0\.36\,1\)\] {
+  .animate-\[panel-in_300ms_cubic-bezier\(0\.22\,1\,0\.36\,1\)\] {
     animation: none;
   }
 }
