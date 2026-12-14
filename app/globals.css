@@ -7,6 +7,7 @@ body {
 
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -15,8 +16,21 @@ html {
   }
 }
 
+body.panel-open {
+  overflow: hidden;
+}
+
 section[id] {
   scroll-margin-top: 96px;
+}
+
+/* full-screen sections start at the very top of the viewport */
+#parts,
+#legal,
+#conclusion,
+#sources,
+section[id^='part-'] {
+  scroll-margin-top: 0;
 }
 
 /* scroll cue line beside the hero, as in the deck's index.html */
@@ -60,6 +74,34 @@ section[id] {
 
 @media (prefers-reduced-motion: reduce) {
   .eye-layer {
+    animation: none;
+  }
+}
+
+/* slide explanation panel */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-\[fade-in_180ms_ease-out\],
+  .animate-\[panel-in_240ms_cubic-bezier\(0\.22\,1\,0\.36\,1\)\] {
     animation: none;
   }
 }

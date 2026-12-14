@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import EyeIntro from './EyeIntro';
@@ -9,6 +9,8 @@ if (typeof window !== 'undefined') {
     gsap.registerPlugin(ScrollTrigger);
 }
 
+type SlideLink = { label: string; href: string };
+
 type Slide = {
     no: number;
     title: string;
@@ -16,6 +18,8 @@ type Slide = {
     columns?: { title: string; items: string[] }[];
     note?: string;
     portrait?: string;
+    detail?: string[];
+    links?: SlideLink[];
 };
 
 type Part = {
@@ -51,6 +55,14 @@ const PARTS: Part[] = [
                     'Most major tech companies (Microsoft, Google, Yahoo!, Facebook, YouTube, AOL, Skype, Apple) were complicit in the data gathering.',
                 ],
                 note: 'Source: Understanding Digital Culture, p. 118.',
+                detail: [
+                    'The Verizon order was a secret order from the foreign intelligence court. It was renewed every 90 days and it covered calls inside the United States, not only calls to suspects.',
+                    'PRISM went further than cables: the companies gave the agency direct access to their servers, so the data came from the firms themselves.',
+                ],
+                links: [
+                    { label: 'The Guardian — Verizon call records order', href: 'https://www.theguardian.com/world/2013/jun/06/nsa-phone-records-verizon-court-order' },
+                    { label: 'The Guardian — PRISM and the tech companies', href: 'https://www.theguardian.com/world/2013/jun/06/us-tech-giants-nsa-data' },
+                ],
             },
             {
                 no: 2,
@@ -62,6 +74,13 @@ const PARTS: Part[] = [
                 ],
                 note: 'Note 1, p. 149.',
                 portrait: '/art/snowden.webp',
+                detail: [
+                    'His job as a systems administrator gave him access to the agency archive and to internal wikis, so his copying looked like normal maintenance work.',
+                    'He left Hawaii for Hong Kong before the first story appeared, and his identity was made public at his own request.',
+                ],
+                links: [
+                    { label: 'The Guardian — Snowden, the whistleblower', href: 'https://www.theguardian.com/world/2013/jun/09/edward-snowden-nsa-whistleblower-surveillance' },
+                ],
             },
             {
                 no: 3,
@@ -72,6 +91,10 @@ const PARTS: Part[] = [
                     'Most of the data the NSA collected was already being collected by companies such as Google and Facebook.',
                 ],
                 note: 'pp. 118–119.',
+                detail: [
+                    'The agency targeted foreign addresses, but the content sat on the same servers as US data. One query could return the communications of citizens by accident or by design.',
+                    'The tapping of the German chancellor\u2019s phone and of UN offices turned a US debate into a diplomatic crisis with close allies.',
+                ],
             },
         ],
     },
@@ -91,6 +114,16 @@ const PARTS: Part[] = [
                     'Data retention laws (EU Data Retention Directive, 2006, and US and Swedish surveillance acts) force companies to store communications and give states access to data passing through their infrastructure.',
                 ],
                 note: 'pp. 125–128.',
+                detail: [
+                    'ECHELON is the oldest programme. Five countries run it together: the US, the UK, Canada, Australia and New Zealand, and it reads satellite and cable traffic.',
+                    'XKEYSCORE is the search engine on top of the collected data. An analyst types a name, an address or an IP number and reads stored content from many countries.',
+                ],
+                links: [
+                    { label: 'EFF — NSA spying on Americans', href: 'https://www.eff.org/nsa-spying' },
+                    { label: 'Wikipedia — XKeyscore', href: 'https://en.wikipedia.org/wiki/XKeyscore' },
+                    { label: 'Wikipedia — ECHELON', href: 'https://en.wikipedia.org/wiki/ECHELON' },
+                    { label: 'EUR-Lex — Data Retention Directive 2006/24/EC', href: 'https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32006L0024' },
+                ],
             },
             {
                 no: 5,
@@ -101,6 +134,15 @@ const PARTS: Part[] = [
                     'The profiles they build feed advertising.',
                 ],
                 note: 'pp. 125–128.',
+                detail: [
+                    'A cookie identifies one browser across many sites, so separate visits become one history. Search logs add intent: what a person wanted, not only what they saw.',
+                    'No warrant is needed, because the user accepted the terms of service at sign-up. Consent replaces legal permission.',
+                ],
+                links: [
+                    { label: 'Google — Privacy Policy', href: 'https://policies.google.com/privacy' },
+                    { label: 'Wikipedia — HTTP cookie', href: 'https://en.wikipedia.org/wiki/HTTP_cookie' },
+                    { label: 'Wikipedia — Keystroke logging', href: 'https://en.wikipedia.org/wiki/Keystroke_logging' },
+                ],
             },
             {
                 no: 6,
@@ -110,6 +152,15 @@ const PARTS: Part[] = [
                     'They track location, read messages and photos, and switch on the microphone remotely.',
                 ],
                 note: 'pp. 125–128.',
+                detail: [
+                    'The phone reports its position to the network even when no app is open, so the operator can follow a person from mast to mast.',
+                    'The roving bug switches on the microphone without a call. Commercial spyware such as mSpy sells the same access to private buyers.',
+                ],
+                links: [
+                    { label: 'Wikipedia — Roving wiretap', href: 'https://en.wikipedia.org/wiki/Roving_wiretap' },
+                    { label: 'mSpy — phone monitoring product', href: 'https://www.mspy.com/' },
+                    { label: 'Google Maps', href: 'https://www.google.com/maps' },
+                ],
             },
             {
                 no: 7,
@@ -120,6 +171,10 @@ const PARTS: Part[] = [
                     'It shows how profiling works and how it can mislead.',
                 ],
                 note: 'p. 143.',
+                detail: [
+                    'Recommendation systems learn from a single signal and repeat it. One gift became a permanent label.',
+                    'The label is used to judge the person, even when it is wrong. That is the risk of acting on data alone.',
+                ],
             },
         ],
     },
@@ -139,6 +194,13 @@ const PARTS: Part[] = [
                     'The 3 Vs: volume, velocity, variety. Kitchin adds exhaustiveness, resolution, relationality and flexibility.',
                 ],
                 note: 'pp. 138–139.',
+                detail: [
+                    'boyd and Crawford warn that big data is not neutral. What is counted, and who is counted, shapes the answer.',
+                    'Volume means more rows, velocity means data arrives all the time, and variety means text, images, location and sensor data arrive together.',
+                ],
+                links: [
+                    { label: 'boyd and Crawford (2012) — Critical questions for big data', href: 'https://www.tandfonline.com/doi/full/10.1080/1369118X.2011.646268' },
+                ],
             },
             {
                 no: 9,
@@ -150,6 +212,10 @@ const PARTS: Part[] = [
                     'People become "dividuals": profiles and data points (Deleuze).',
                 ],
                 note: 'p. 138.',
+                detail: [
+                    'Pre-emption replaces suspicion. The system acts on a probability about a future person, not on evidence of a past act.',
+                    'A dividual is a person split into data points: a purchase, a location, a call. The whole person disappears from the file.',
+                ],
             },
             {
                 no: 10,
@@ -179,6 +245,13 @@ const PARTS: Part[] = [
                     'In 2017, two German researchers obtained one month of browsing data for 3 million users for free. As few as 10 web addresses were enough to identify individuals, including a judge and an MP.',
                 ],
                 note: 'pp. 140–147, evidence p. 141.',
+                detail: [
+                    'De-anonymisation works because few data points are unique. The 2017 German study needed about 10 web addresses to name one person.',
+                    'Data that never forgets also blocks a second chance. Old behaviour follows a person for life.',
+                ],
+                links: [
+                    { label: 'Wikipedia — De-anonymisation', href: 'https://en.wikipedia.org/wiki/De-anonymization' },
+                ],
             },
         ],
     },
@@ -198,6 +271,14 @@ const PARTS: Part[] = [
                     'Data comes from surveillance footage, "wifi sniffers" and security checkpoints (China Digital Times).',
                 ],
                 note: 'HRW, 2018.',
+                detail: [
+                    'IJOP joins police files, camera footage, wifi sniffers and checkpoint records, then scores each person and sends warnings to officers.',
+                    'HRW based the report on an internal manual and on lists of people who were sent to detention programmes.',
+                ],
+                links: [
+                    { label: 'Human Rights Watch — Big data fuels crackdown', href: 'https://www.hrw.org/news/2018/02/27/china-big-data-fuels-crackdown-minority-region' },
+                    { label: 'China Digital Times — the Aksu list', href: 'https://chinadigitaltimes.net/2020/12/aksu-list-shows-arbitrary-imprisonment-extensive-surveillance-of-uyghurs/' },
+                ],
             },
             {
                 no: 12,
@@ -207,6 +288,13 @@ const PARTS: Part[] = [
                     'Link to the chapter: profiling, dividuals and pre-emptive surveillance.',
                 ],
                 note: "Balance: China's embassy has denied allegations in related reports. Present these as findings by HRW and ASPI.",
+                detail: [
+                    'Flagged behaviour included travelling abroad, having relatives abroad, or using certain phone apps.',
+                    'The system is predictive. It detains people for a risk score, before any offence is proven.',
+                ],
+                links: [
+                    { label: 'SCMP — big data policing platform', href: 'https://www.scmp.com/tech/policy/article/3113208/chinas-big-data-policing-platform-arbitrarily-targets-uygurs-xinjiang' },
+                ],
             },
         ],
     },
@@ -215,7 +303,7 @@ const PARTS: Part[] = [
         tag: 'GAZA',
         title: 'Palestinian journalists and state surveillance',
         summary: 'Profiling by data, applied with lethal consequences.',
-        img: '/art/gaza.png',
+        img: '/art/gaza.webp',
         slides: [
             {
                 no: 13,
@@ -226,15 +314,30 @@ const PARTS: Part[] = [
                     'Figures are revised over time, so state the date on the slide.',
                 ],
                 note: 'CPJ preliminary findings, March 2026.',
+                detail: [
+                    'CPJ counts only cases it can verify with two sources, so the real number may be higher.',
+                    'The count is a snapshot. It changes as CPJ confirms each case, which is why the date stays on the slide.',
+                ],
+                links: [
+                    { label: 'CPJ — journalist casualties in the Israel–Gaza conflict', href: 'https://cpj.org/2023/12/journalist-casualties-in-the-israel-gaza-conflict/' },
+                    { label: 'GIJN — the killing of Palestinian journalists', href: 'https://gijn.org/stories/unprecedented-killing-palestinian-journalists-gaza-press-freedom/' },
+                ],
             },
             {
                 no: 14,
                 title: 'The surveillance argument',
                 points: [
-                    "CPJ argues that Israel's claims that journalists were \"not identified\" are not credible given its advanced surveillance and targeting capabilities.",
+                    'CPJ argues that Israel\'s claims that journalists were "not identified" are not credible given its advanced surveillance and targeting capabilities.',
                     'CPJ also points to the labelling of journalists as "terrorists" without substantiated evidence and to drone strikes that suggest precise targeting.',
                 ],
                 note: 'Balance: the Israeli military has repeatedly denied targeting journalists.',
+                detail: [
+                    'The argument rests on capability. An army that tracks phones and flies drones over a small area can identify a press vest and a known address.',
+                    'Israel denies targeting journalists and says its strikes hit military targets. Present both claims; the sources are the evidence for the first.',
+                ],
+                links: [
+                    { label: 'CPJ — documentation of Israeli harm against journalists', href: 'https://cpj.org/2026/04/cpj-documentation-of-israeli-harm-against-palestinian-journalists-media-workers/' },
+                ],
             },
         ],
     },
@@ -255,6 +358,14 @@ const PARTS: Part[] = [
                     'Link to the chapter: the intrinsic loss of freedom, meaning self-censorship (pp. 146–147).',
                 ],
                 note: 'Balance: Morocco has repeatedly denied using spyware against its citizens.',
+                detail: [
+                    'Pegasus installs itself through a missed call or a text. It then sends messages, photos, location and microphone audio to the operator.',
+                    'Amnesty found the spyware on Radi\u2019s phone by forensic analysis and linked the operator to the Moroccan state.',
+                ],
+                links: [
+                    { label: 'Amnesty — whistleblower report on Morocco', href: 'https://www.amnesty.org/en/latest/news/2026/10/whistleblower-reveals-how-morocco-used-a-web-of-surveillance-to-silence-journalists/' },
+                    { label: 'Citizen Lab — Pegasus research', href: 'https://citizenlab.ca/' },
+                ],
             },
             {
                 no: 16,
@@ -265,6 +376,14 @@ const PARTS: Part[] = [
                     'Use this as the older, pre-digital side of the same logic of control.',
                 ],
                 note: 'CPJ, Attacks on the Press 2010: Morocco.',
+                detail: [
+                    'An advertising boycott cuts revenue. Court cases add fines. The paper closes without any formal ban.',
+                    'This is control without censorship. The state does not have to ban a paper if the paper cannot pay its staff.',
+                ],
+                links: [
+                    { label: 'CPJ — Attacks on the Press 2010: Morocco', href: 'https://cpj.org/2011/02/attacks-on-the-press-2010-morocco/' },
+                    { label: 'CPJ — government confiscates newsweeklies', href: 'https://cpj.org/?p=6023' },
+                ],
             },
             {
                 no: 17,
@@ -275,6 +394,14 @@ const PARTS: Part[] = [
                     'No source found ties him to spyware, so present him as judicial pressure and monitoring of speech online.',
                 ],
                 note: 'Spelling varies (El Mahdaoui, El Mehdaoui). Pick one.',
+                detail: [
+                    'Five separate proceedings, a prison sentence and a fine show judicial pressure used instead of direct censorship.',
+                    'Monitoring online speech and prosecuting it gives the same result as censorship: silence.',
+                ],
+                links: [
+                    { label: 'RSF via ecoi.net — one year after the royal pardon', href: 'https://www.ecoi.net/en/document/2128312.html' },
+                    { label: 'TelQuel — press freedom archive', href: 'https://telquel.ma/tag/liberte-de-la-presse' },
+                ],
             },
         ],
     },
@@ -286,32 +413,90 @@ const STATS = [
     { value: '64', label: 'AT LEAST, DIRECTLY TARGETED IN REPRISAL' },
 ];
 
-const LEGAL = [
+const LEGAL: { en: string; items: { title: string; detail?: string; href: string }[] }[] = [
     {
         en: 'MOROCCO',
         items: [
-            ['Constitution 2011, Article 24', ''],
-            ['Code of Criminal Procedures, Articles 108–116', 'Lawful interception.'],
-            ['Law 09-08', 'Personal data protection, enforced by CNDP.'],
-            ['Penal Code, Article 447-1', 'Recording a private conversation without consent is a crime.'],
+            {
+                title: 'Constitution 2011, Article 24',
+                detail: 'The right to private life and to secrecy of correspondence.',
+                href: 'https://www.constituteproject.org/constitution/Morocco_2011',
+            },
+            {
+                title: 'Code of Criminal Procedures, Articles 108–116',
+                detail: 'Rules for lawful interception of communications.',
+                href: 'https://www.justice.gov.ma/',
+            },
+            {
+                title: 'Law 09-08',
+                detail: 'Personal data protection, enforced by the CNDP.',
+                href: 'https://www.cndp.ma/',
+            },
+            {
+                title: 'Penal Code, Article 447-1',
+                detail: 'Recording a private conversation without consent is a crime.',
+                href: 'https://www.justice.gov.ma/',
+            },
         ],
     },
     {
         en: 'UNITED STATES',
         items: [
-            ['Fourth Amendment', 'Protects against unreasonable searches and seizures.'],
-            ['FISA 1978 and the Patriot Act 2001', 'Expanded surveillance after 9/11.'],
-            ['Section 702, FISA Amendment Act 2008', 'Allows data collection.'],
-            ['USA Freedom Act 2015', 'Limited bulk data collection after Snowden.'],
+            {
+                title: 'Fourth Amendment',
+                detail: 'Protects against unreasonable searches and seizures.',
+                href: 'https://www.law.cornell.edu/constitution/fourth_amendment',
+            },
+            {
+                title: 'FISA 1978',
+                detail: 'Created the secret court that approves foreign intelligence surveillance.',
+                href: 'https://en.wikipedia.org/wiki/Foreign_Intelligence_Surveillance_Act',
+            },
+            {
+                title: 'Patriot Act 2001',
+                detail: 'Expanded surveillance powers after 9/11.',
+                href: 'https://en.wikipedia.org/wiki/Patriot_Act',
+            },
+            {
+                title: 'Section 702, FISA Amendments Act 2008',
+                detail: 'Allows collection of foreign targets\u2019 communications from US companies.',
+                href: 'https://en.wikipedia.org/wiki/Foreign_Intelligence_Surveillance_Act#Section_702',
+            },
+            {
+                title: 'USA Freedom Act 2015',
+                detail: 'Ended bulk collection of call records after the Snowden leak.',
+                href: 'https://en.wikipedia.org/wiki/USA_Freedom_Act',
+            },
         ],
     },
     {
         en: 'CHINA',
         items: [
-            ['Constitution, Article 40', 'Privacy is not public inspection.'],
-            ['National Intelligence Law 2017, Article 7', 'Citizens and companies must support state intelligence work.'],
-            ['Cyber Security Law 2017', ''],
-            ['Data Security Law 2021 and Personal Information Protection Law 2021', ''],
+            {
+                title: 'Constitution, Article 40',
+                detail: 'Freedom and secrecy of correspondence, except by law.',
+                href: 'https://www.constituteproject.org/constitution/China_2018',
+            },
+            {
+                title: 'National Intelligence Law 2017, Article 7',
+                detail: 'Citizens and companies must support state intelligence work.',
+                href: 'https://en.wikipedia.org/wiki/National_Intelligence_Law_of_the_People%27s_Republic_of_China',
+            },
+            {
+                title: 'Cyber Security Law 2017',
+                detail: 'Data localisation and state access to networks.',
+                href: 'https://www.chinalawtranslate.com/en/cybersecurity-law/',
+            },
+            {
+                title: 'Data Security Law 2021',
+                detail: 'Classifies data and restricts transfers abroad.',
+                href: 'https://www.chinalawtranslate.com/en/datasecuritylaw/',
+            },
+            {
+                title: 'Personal Information Protection Law 2021',
+                detail: 'Consent rules for personal data, with security exceptions.',
+                href: 'https://www.chinalawtranslate.com/en/pipl/',
+            },
         ],
     },
 ];
@@ -339,16 +524,27 @@ const SOURCES = [
     { label: 'TelQuel — Press freedom archive', href: 'https://telquel.ma/tag/liberte-de-la-presse' },
 ];
 
+const PART_COLS: Record<string, string> = {
+    '01': 'lg:grid-cols-3',
+    '02': 'lg:grid-cols-4',
+    '03': 'lg:grid-cols-3',
+    '04': 'lg:grid-cols-2',
+    '05': 'lg:grid-cols-2',
+    '06': 'lg:grid-cols-3',
+};
+
 const SlicedImage = ({
     src,
     title,
     label,
     compact = false,
+    fill = false,
 }: {
     src: string;
     title: string;
     label: string;
     compact?: boolean;
+    fill?: boolean;
 }) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const topSliceRef = useRef<HTMLDivElement>(null);
@@ -358,22 +554,27 @@ const SlicedImage = ({
     useEffect(() => {
         const el = containerRef.current;
         if (!el) return;
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce) {
+            gsap.set(titleRef.current, { opacity: 1, scale: 1, filter: 'none' });
+            return;
+        }
 
         const tl = gsap.timeline({
             scrollTrigger: {
                 trigger: el,
                 start: 'top bottom',
                 end: 'bottom top',
-                scrub: 0.5,
+                scrub: 0.6,
             },
         });
 
-        tl.fromTo(topSliceRef.current, { xPercent: 10, scale: 1.1 }, { xPercent: -10, scale: 1, ease: 'none' }, 0);
-        tl.fromTo(bottomSliceRef.current, { xPercent: -10, scale: 1.1 }, { xPercent: 10, scale: 1, ease: 'none' }, 0);
+        tl.fromTo(topSliceRef.current, { xPercent: 6, scale: 1.08 }, { xPercent: -6, scale: 1, ease: 'none' }, 0);
+        tl.fromTo(bottomSliceRef.current, { xPercent: -6, scale: 1.08 }, { xPercent: 6, scale: 1, ease: 'none' }, 0);
 
         tl.fromTo(
             titleRef.current,
-            { opacity: 0, scale: 1.5, filter: 'blur(10px)' },
+            { opacity: 0, scale: 1.35, filter: 'blur(10px)' },
             { opacity: 1, scale: 1, filter: 'blur(0px)', ease: 'power2.out', duration: 0.5 },
             0.2
         );
@@ -387,11 +588,13 @@ const SlicedImage = ({
     return (
         <div
             ref={containerRef}
-            className={`relative w-full ${
-                compact ? 'h-[45vh] md:h-[60vh]' : 'h-[70vh] md:h-screen'
-            } flex items-center justify-center overflow-hidden my-16 md:my-24 group`}
+            className={
+                fill
+                    ? 'absolute inset-0 w-full h-full overflow-hidden'
+                    : `relative w-full ${compact ? 'h-[45vh] md:h-[58vh]' : 'h-[70vh] md:h-screen'} flex items-center justify-center overflow-hidden my-16 md:my-24 group`
+            }
         >
-            <div className="relative w-[90%] md:w-[60%] h-[70%] md:h-[80%]">
+            <div className={fill ? 'relative w-full h-full' : 'relative w-[90%] md:w-[60%] h-[70%] md:h-[80%]'}>
                 <div
                     ref={topSliceRef}
                     className="absolute inset-0 z-10 overflow-hidden"
@@ -400,7 +603,9 @@ const SlicedImage = ({
                     <img
                         src={src}
                         alt={title}
-                        className="w-full h-full object-cover grayscale contrast-125 brightness-75 group-hover:grayscale-0 transition-all duration-700"
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover object-center grayscale contrast-125 brightness-75 group-hover:grayscale-0 transition-all duration-700"
                     />
                     <div className="absolute inset-0 bg-white/5 opacity-0 group-hover:opacity-100 mix-blend-overlay pointer-events-none"></div>
                 </div>
@@ -413,7 +618,9 @@ const SlicedImage = ({
                     <img
                         src={src}
                         alt=""
-                        className="w-full h-full object-cover grayscale contrast-125 brightness-75 group-hover:grayscale-0 transition-all duration-700"
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover object-center grayscale contrast-125 brightness-75 group-hover:grayscale-0 transition-all duration-700"
                     />
                 </div>
 
@@ -421,15 +628,21 @@ const SlicedImage = ({
 
                 <h2
                     ref={titleRef}
-                    className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 text-[16vw] md:text-[11vw] leading-none font-bold text-white mix-blend-difference pointer-events-none font-mono text-center"
+                    className={
+                        fill
+                            ? 'absolute top-1/2 right-[4%] -translate-y-1/2 z-30 text-[26vw] md:text-[15vw] leading-none font-bold text-white/10 pointer-events-none font-mono text-right opacity-0'
+                            : 'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 text-[16vw] md:text-[11vw] leading-none font-bold text-white mix-blend-difference pointer-events-none font-mono text-center opacity-0'
+                    }
                 >
                     {title}
                 </h2>
             </div>
 
-            <div className="absolute bottom-6 right-6 md:bottom-10 md:right-10 font-mono text-[14px] md:text-base text-white/50">
-                {label}
-            </div>
+            {!fill && (
+                <div className="absolute bottom-6 right-6 md:bottom-10 md:right-10 font-mono text-[14px] md:text-base text-white/50">
+                    {label}
+                </div>
+            )}
         </div>
     );
 };
@@ -440,6 +653,10 @@ const TypeReveal = ({ text, className = '', start = 'top 85%' }: { text: string;
     useEffect(() => {
         const el = containerRef.current;
         if (!el) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            gsap.set(el.querySelectorAll('.type-char'), { opacity: 1, y: 0, filter: 'none' });
+            return;
+        }
 
         const chars = el.querySelectorAll('.type-char');
         const tween = gsap.fromTo(
@@ -489,6 +706,10 @@ const RevealUp = ({ children, className = '', delay = 0, start = 'top 85%' }: { 
     useEffect(() => {
         const el = containerRef.current;
         if (!el) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            gsap.set(el, { opacity: 1, y: 0, filter: 'none' });
+            return;
+        }
 
         const tween = gsap.fromTo(
             el,
@@ -520,71 +741,184 @@ const RevealUp = ({ children, className = '', delay = 0, start = 'top 85%' }: { 
     );
 };
 
-const SlideCard = ({ slide }: { slide: Slide }) => (
-    <article className="group relative h-full border border-white/10 p-6 md:p-8 hover:bg-white/[0.02] transition-colors duration-500 overflow-hidden">
-        <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-red-600 to-transparent opacity-0 -translate-x-full group-hover:opacity-100 group-hover:translate-x-full transition-all duration-1000 ease-in-out"></div>
+const SlideCard = ({ slide, onOpen }: { slide: Slide; onOpen: () => void }) => {
+    const teaser = slide.points?.[0] ?? slide.columns?.[0]?.items[0] ?? '';
 
-        <div className="flex items-baseline justify-between gap-4 mb-5">
-            <span className="font-mono text-[14px] tracking-[0.4em] text-red-500 uppercase">
-                SLIDE {String(slide.no).padStart(2, '0')}
-            </span>
-            <span className="font-mono text-[14px] text-white/20">{`[${String(slide.no).padStart(2, '0')}/18]`}</span>
-        </div>
+    return (
+        <button
+            type="button"
+            onClick={onOpen}
+            aria-haspopup="dialog"
+            className="group relative flex h-full w-full flex-col text-left border border-white/10 bg-black/55 backdrop-blur-sm p-5 md:p-6 hover:bg-black/75 hover:border-white/25 transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
+        >
+            <span className="pointer-events-none absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-red-600 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
-        {slide.portrait && (
-            <div className="mb-5 flex items-center gap-4 md:gap-5">
-                <img
-                    src={slide.portrait}
-                    alt="Edward Snowden"
-                    className="h-32 w-32 md:h-36 md:w-36 shrink-0 object-cover grayscale contrast-125"
-                />
-                <p className="font-mono text-[15px] leading-relaxed text-white/35">
-                    Edward Snowden, the contractor who copied the files and gave them to the press.
-                </p>
+            <div className="flex items-baseline justify-between gap-3 mb-3">
+                <span className="font-mono text-[13px] tracking-[0.35em] text-red-500 uppercase">
+                    SLIDE {String(slide.no).padStart(2, '0')}
+                </span>
+                <span className="font-mono text-[13px] text-white/25">{`[${String(slide.no).padStart(2, '0')}/18]`}</span>
             </div>
-        )}
 
-        <h4 className="text-2xl md:text-3xl font-black uppercase tracking-tight mb-5 text-white group-hover:text-red-500 transition-colors duration-500">
-            {slide.title}
-        </h4>
+            {slide.portrait && (
+                <div className="mb-3 flex items-center gap-3">
+                    <img
+                        src={slide.portrait}
+                        alt="Edward Snowden"
+                        className="h-16 w-16 md:h-20 md:w-20 shrink-0 object-cover grayscale contrast-125"
+                    />
+                    <span className="block font-mono text-[13px] leading-snug text-white/35">
+                        Edward Snowden, the contractor who copied the files and gave them to the press.
+                    </span>
+                </div>
+            )}
 
-        {slide.columns && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
-                {slide.columns.map((col, i) => (
-                    <div key={col.title} className={i === 0 ? 'border-l border-white/20 pl-4' : 'border-l border-red-600/50 pl-4'}>
-                        <p className="font-mono text-[14px] tracking-[0.3em] text-white/40 uppercase mb-3">{col.title}</p>
-                        <ul className="space-y-2">
-                            {col.items.map((item, j) => (
-                                <li key={j} className="font-mono text-[16px] leading-relaxed text-white/50">
-                                    {item}
+            <span className="block text-xl md:text-2xl font-black uppercase tracking-tight mb-3 text-white group-hover:text-red-500 transition-colors duration-300">
+                {slide.title}
+            </span>
+
+            <span className="block font-mono text-[15px] leading-relaxed text-white/50 line-clamp-3 md:line-clamp-4">{teaser}</span>
+
+            <span className="mt-auto flex items-center justify-between pt-4 font-mono text-[13px] tracking-[0.3em] text-white/35 uppercase group-hover:text-red-500 transition-colors duration-300">
+                Explain
+                <span aria-hidden="true" className="translate-x-0 group-hover:translate-x-1 transition-transform duration-300">
+                    →
+                </span>
+            </span>
+        </button>
+    );
+};
+
+const SlidePanel = ({ slide, part, onClose }: { slide: Slide; part: Part; onClose: () => void }) => {
+    const panelRef = useRef<HTMLDivElement>(null);
+    const closeRef = useRef<HTMLButtonElement>(null);
+
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') onClose();
+        };
+        document.addEventListener('keydown', onKey);
+        document.body.classList.add('panel-open');
+        closeRef.current?.focus();
+        return () => {
+            document.removeEventListener('keydown', onKey);
+            document.body.classList.remove('panel-open');
+        };
+    }, [onClose]);
+
+    return (
+        <div className="fixed inset-0 z-[80] flex items-end md:items-center justify-center" role="dialog" aria-modal="true" aria-label={slide.title}>
+            <button
+                type="button"
+                aria-label="Close explanation"
+                onClick={onClose}
+                className="absolute inset-0 w-full h-full cursor-default bg-black/80 backdrop-blur-sm animate-[fade-in_180ms_ease-out]"
+            />
+            <div
+                ref={panelRef}
+                className="relative w-full max-w-3xl max-h-[88vh] overflow-y-auto border border-white/15 bg-[#080808] p-6 md:p-10 shadow-2xl animate-[panel-in_240ms_cubic-bezier(0.22,1,0.36,1)]"
+            >
+                <div className="flex items-start justify-between gap-6 mb-6">
+                    <div>
+                        <p className="font-mono text-[13px] tracking-[0.4em] text-red-500 uppercase mb-2">
+                            PART {part.no} // SLIDE {String(slide.no).padStart(2, '0')}
+                        </p>
+                        <h3 className="text-2xl md:text-4xl font-black uppercase tracking-tight leading-tight">{slide.title}</h3>
+                    </div>
+                    <button
+                        ref={closeRef}
+                        type="button"
+                        onClick={onClose}
+                        className="shrink-0 border border-white/20 px-3 py-2 font-mono text-[13px] tracking-[0.2em] text-white/60 uppercase hover:border-red-500 hover:text-red-500 transition-colors duration-300"
+                    >
+                        Close
+                    </button>
+                </div>
+
+                {slide.portrait && (
+                    <div className="mb-8 flex items-center gap-5 border border-white/10 p-4">
+                        <img src={slide.portrait} alt="Edward Snowden" className="h-28 w-28 shrink-0 object-cover grayscale contrast-125" />
+                        <p className="font-mono text-[15px] leading-relaxed text-white/45">
+                            Edward Snowden, the contractor who copied the files and gave them to the press.
+                        </p>
+                    </div>
+                )}
+
+                {slide.columns && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
+                        {slide.columns.map((col, i) => (
+                            <div key={col.title} className={i === 0 ? 'border-l border-white/20 pl-4' : 'border-l border-red-600/50 pl-4'}>
+                                <p className="font-mono text-[13px] tracking-[0.3em] text-white/40 uppercase mb-3">{col.title}</p>
+                                <ul className="space-y-2">
+                                    {col.items.map((item, j) => (
+                                        <li key={j} className="font-mono text-[15px] leading-relaxed text-white/55">
+                                            {item}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        ))}
+                    </div>
+                )}
+
+                {slide.points && (
+                    <ul className="space-y-4 mb-8">
+                        {slide.points.map((point, i) => (
+                            <li key={i} className="flex gap-3">
+                                <span className="font-mono text-[13px] text-red-600 pt-1">{`0${i + 1}`}</span>
+                                <p className="font-mono text-[16px] md:text-[17px] leading-relaxed text-white/60">{point}</p>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+
+                {slide.detail && (
+                    <div className="mb-8">
+                        <p className="font-mono text-[13px] tracking-[0.4em] text-red-500 uppercase mb-4">IN MORE DETAIL</p>
+                        <ul className="space-y-3 pl-4 border-l border-red-600/40">
+                            {slide.detail.map((line, i) => (
+                                <li key={i} className="font-mono text-[16px] leading-relaxed text-white/55">
+                                    {line}
                                 </li>
                             ))}
                         </ul>
                     </div>
-                ))}
-            </div>
-        )}
+                )}
 
-        {slide.points && (
-            <ul className="space-y-3">
-                {slide.points.map((point, i) => (
-                    <li key={i} className="flex gap-3">
-                        <span className="font-mono text-[14px] text-red-600 pt-1">{`0${i + 1}`}</span>
-                        <p className="font-mono text-[16px] md:text-[17px] leading-relaxed text-white/50">{point}</p>
-                    </li>
-                ))}
-            </ul>
-        )}
+                {slide.links && slide.links.length > 0 && (
+                    <div className="mb-8">
+                        <p className="font-mono text-[13px] tracking-[0.4em] text-red-500 uppercase mb-3">SOURCES AND TOOLS</p>
+                        <ul className="space-y-2">
+                            {slide.links.map((link) => (
+                                <li key={link.href}>
+                                    <a
+                                        href={link.href}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="group inline-flex items-baseline gap-2 font-mono text-[15px] text-white/50 hover:text-red-500 transition-colors duration-200 border-b border-white/10 pb-1"
+                                    >
+                                        {link.label}
+                                        <span aria-hidden="true" className="text-red-500/60 group-hover:text-red-500">↗</span>
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
 
-        {slide.note && (
-            <div className="mt-6 border-l border-red-600/40 pl-4">
-                <p className="font-mono text-[15px] leading-relaxed text-white/35">{slide.note}</p>
+                {slide.note && (
+                    <div className="border-l border-white/20 pl-4">
+                        <p className="font-mono text-[14px] leading-relaxed text-white/35">{slide.note}</p>
+                    </div>
+                )}
             </div>
-        )}
-    </article>
-);
+        </div>
+    );
+};
 
 export default function RussianSamuraiPage() {
+    const [openSlide, setOpenSlide] = useState<{ slide: Slide; part: Part } | null>(null);
+
     return (
         <main className="min-h-screen bg-[#050505] text-white font-sans selection:bg-red-600 selection:text-white">
             <EyeIntro />
@@ -657,15 +991,15 @@ export default function RussianSamuraiPage() {
                             <a
                                 key={part.no}
                                 href={`#part-${part.no}`}
-                                className="group bg-[#050505] p-6 md:p-8 hover:bg-white/[0.03] transition-colors duration-500 block"
+                                className="group bg-[#050505] p-6 md:p-8 hover:bg-white/[0.03] transition-colors duration-300 block"
                             >
                                 <div className="flex items-baseline justify-between mb-4">
-                                    <span className="text-3xl md:text-4xl font-black leading-none text-white/10 group-hover:text-red-600/40 transition-colors duration-500">
+                                    <span className="text-3xl md:text-4xl font-black leading-none text-white/10 group-hover:text-red-600/40 transition-colors duration-300">
                                         {part.no}
                                     </span>
                                     <span className="font-mono text-[13px] tracking-[0.3em] text-white/30">{part.tag}</span>
                                 </div>
-                                <p className="font-mono text-base md:text-lg text-white/70 leading-snug group-hover:text-white transition-colors duration-500">
+                                <p className="font-mono text-base md:text-lg text-white/70 leading-snug group-hover:text-white transition-colors duration-300">
                                     {part.title}
                                 </p>
                                 <p className="font-mono text-[14px] text-white/25 mt-3">
@@ -685,9 +1019,9 @@ export default function RussianSamuraiPage() {
                                 <a
                                     key={item.href}
                                     href={item.href}
-                                    className="group bg-[#050505] p-5 md:p-6 hover:bg-white/[0.03] transition-colors duration-500 flex items-baseline justify-between gap-4"
+                                    className="group bg-[#050505] p-5 md:p-6 hover:bg-white/[0.03] transition-colors duration-300 flex items-baseline justify-between gap-4"
                                 >
-                                    <span className="font-mono text-[14px] tracking-[0.3em] text-white/70 group-hover:text-red-500 transition-colors duration-500">
+                                    <span className="font-mono text-[14px] tracking-[0.3em] text-white/70 group-hover:text-red-500 transition-colors duration-300">
                                         {item.label}
                                     </span>
                                     <span className="font-mono text-[13px] tracking-[0.2em] text-white/25">{item.note}</span>
@@ -708,19 +1042,18 @@ export default function RussianSamuraiPage() {
                         {FEATURES.map((feature, i) => (
                             <div
                                 key={feature.title}
-                                className="group relative border border-white/10 p-8 md:p-12 hover:bg-white/[0.02] transition-colors duration-500 overflow-hidden cursor-default"
+                                className="group relative border border-white/10 p-8 md:p-12 hover:bg-white/[0.02] transition-colors duration-300 overflow-hidden cursor-default"
                             >
                                 <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-red-600 to-transparent opacity-0 -translate-x-full group-hover:opacity-100 group-hover:translate-x-full transition-all duration-1000 ease-in-out"></div>
-                                <div className="absolute top-0 bottom-0 left-0 w-[1px] bg-gradient-to-b from-transparent via-red-600 to-transparent opacity-0 -translate-y-full group-hover:opacity-100 group-hover:translate-y-full transition-all duration-1000 ease-in-out delay-100"></div>
 
-                                <h4 className="text-3xl md:text-5xl font-black uppercase mb-6 text-white group-hover:text-red-500 transition-colors duration-500">
+                                <h4 className="text-3xl md:text-5xl font-black uppercase mb-6 text-white group-hover:text-red-500 transition-colors duration-300">
                                     <TypeReveal text={feature.title} />
                                 </h4>
-                                <p className="font-mono text-lg md:text-xl text-white/50 group-hover:text-white/80 transition-colors duration-500">
+                                <p className="font-mono text-lg md:text-xl text-white/50 group-hover:text-white/80 transition-colors duration-300">
                                     <TypeReveal text={feature.description} />
                                 </p>
-                                <div className="mt-12 text-base font-mono text-white/20 group-hover:text-red-500/50 transition-colors duration-500">
-                                    <RevealUp delay={0.4}>DIRECT ACCESS [0{i + 1}]</RevealUp>
+                                <div className="mt-12 text-base font-mono text-white/20 group-hover:text-red-500/50 transition-colors duration-300">
+                                    DIRECT ACCESS [0{i + 1}]
                                 </div>
                             </div>
                         ))}
@@ -729,106 +1062,108 @@ export default function RussianSamuraiPage() {
             </section>
 
             {PARTS.map((part) => (
-                <section key={part.no} id={`part-${part.no}`} className="relative z-10">
-                    <SlicedImage src={part.img} title={part.tag} label={`PART ${part.no} // 06`} />
-
-                    <div className="max-w-7xl mx-auto w-full px-8">
-                        <div className="border-t border-white/10 pt-8 md:pt-10 pb-12">
-                            <RevealUp>
-                                <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-6">
-                                    <div className="flex items-start gap-5">
-                                        <span className="text-5xl md:text-7xl font-black leading-none text-white/10">{part.no}</span>
-                                        <div>
-                                            <p className="font-mono text-[14px] tracking-[0.4em] text-red-500 uppercase mb-3">
-                                                PART {part.no} // {part.tag}
-                                            </p>
-                                            <h3 className="text-3xl md:text-5xl font-black uppercase tracking-tighter leading-tight max-w-3xl">
-                                                {part.title}
-                                            </h3>
-                                        </div>
+                <section
+                    key={part.no}
+                    id={`part-${part.no}`}
+                    className="relative z-10 overflow-hidden lg:h-svh lg:min-h-[720px]"
+                >
+                    <SlicedImage src={part.img} title={part.tag} label={`PART ${part.no} // 06`} fill />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#050505] via-[#050505]/95 to-[#050505]/45" />
+                    <div className="relative z-10 flex h-full flex-col justify-center px-6 md:px-10 py-24 lg:py-16">
+                        <div className="mx-auto w-full max-w-7xl">
+                            <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-5 border-b border-white/10 pb-5">
+                                <div className="flex items-start gap-4 md:gap-6">
+                                    <span className="text-4xl md:text-6xl font-black leading-none text-white/15">{part.no}</span>
+                                    <div>
+                                        <p className="font-mono text-[13px] tracking-[0.4em] text-red-500 uppercase mb-2">
+                                            PART {part.no} // {part.tag}
+                                        </p>
+                                        <h3 className="text-2xl md:text-4xl font-black uppercase tracking-tighter leading-tight max-w-3xl">
+                                            {part.title}
+                                        </h3>
                                     </div>
-                                    <p className="font-mono text-[14px] text-white/25 whitespace-nowrap">
-                                        SLIDES {part.slides[0].no}–{part.slides[part.slides.length - 1].no}
-                                    </p>
                                 </div>
-                            </RevealUp>
-                            <RevealUp delay={0.1}>
-                                <p className="font-mono text-lg md:text-xl text-white/45 max-w-3xl leading-relaxed border-l border-red-600/50 pl-5">
-                                    {part.summary}
+                                <p className="font-mono text-[13px] text-white/30 whitespace-nowrap">
+                                    SLIDES {part.slides[0].no}–{part.slides[part.slides.length - 1].no}
                                 </p>
-                            </RevealUp>
-                        </div>
+                            </div>
 
-                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8 pb-16">
-                            {part.slides.map((slide) => (
-                                <RevealUp key={slide.no} className="h-full">
-                                    <SlideCard slide={slide} />
-                                </RevealUp>
-                            ))}
-                        </div>
-                    </div>
+                            <p className="font-mono text-base md:text-lg text-white/55 max-w-3xl leading-relaxed border-l border-red-600/60 pl-4 mb-6 md:mb-8">
+                                {part.summary}
+                            </p>
 
-                    {part.no === '05' && (
-                        <div className="border-y border-white/10 mt-4">
-                            <div className="max-w-7xl mx-auto w-full px-8 py-16 md:py-20">
-                                <RevealUp>
-                                    <p className="font-mono text-base text-red-500 tracking-[0.5em] uppercase mb-12">THE NUMBERS</p>
-                                </RevealUp>
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8">
-                                    {STATS.map((stat, i) => (
-                                        <RevealUp key={stat.value} delay={i * 0.1}>
-                                            <div className="border-t border-white/20 pt-6">
-                                                <span className="block text-7xl md:text-9xl font-black leading-none tracking-tighter">
-                                                    {stat.value}
-                                                </span>
-                                                <span className="block mt-4 font-mono text-[14px] tracking-[0.3em] text-white/40 uppercase max-w-[26ch]">
-                                                    {stat.label}
-                                                </span>
-                                            </div>
-                                        </RevealUp>
+                            <div className={`grid grid-cols-1 sm:grid-cols-2 ${PART_COLS[part.no]} gap-4 md:gap-5`}>
+                                {part.slides.map((slide) => (
+                                    <SlideCard
+                                        key={slide.no}
+                                        slide={slide}
+                                        onOpen={() => setOpenSlide({ slide, part })}
+                                    />
+                                ))}
+                            </div>
+
+                            {part.no === '05' && (
+                                <div className="mt-5 grid grid-cols-3 gap-4 border-t border-white/10 pt-4">
+                                    {STATS.map((stat) => (
+                                        <div key={stat.value}>
+                                            <span className="block text-3xl md:text-5xl font-black leading-none tracking-tighter text-white/85">
+                                                {stat.value}
+                                            </span>
+                                            <span className="block mt-2 font-mono text-[11px] md:text-[12px] tracking-[0.2em] text-white/35 uppercase">
+                                                {stat.label}
+                                            </span>
+                                        </div>
                                     ))}
                                 </div>
-                                <RevealUp delay={0.3} className="mt-12">
-                                    <p className="font-mono text-base text-white/30">
-                                        CPJ PRELIMINARY FINDINGS AND ANALYSIS, MARCH 2026. FIGURES ARE REVISED OVER TIME.
-                                    </p>
-                                </RevealUp>
-                            </div>
+                            )}
                         </div>
-                    )}
-
-                    {part.no === '05' && (
-                        <SlicedImage src="/art/press.jpg" title="PRESS" label="PRESS UNDER WATCH" compact />
-                    )}
+                    </div>
                 </section>
             ))}
 
-            <section id="legal" className="relative z-10">
-                <SlicedImage src="/art/law.jpg" title="LAW" label="LEGAL FRAMES // GLOBAL" compact />
+            <section id="legal" className="relative z-10 overflow-hidden lg:h-svh lg:min-h-[720px]">
+                <SlicedImage src="/art/law.jpg" title="LAW" label="LEGAL FRAMES // GLOBAL" fill />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#050505] via-[#050505]/95 to-[#050505]/50" />
 
-                <div className="max-w-7xl mx-auto w-full px-8 pb-20">
-                    <h2 className="text-4xl md:text-7xl font-black uppercase mb-12 md:mb-16 tracking-tighter">
-                        LEGAL FRAMES
-                        <span className="text-lg font-mono text-red-500 tracking-[0.5em] block mt-4">ACROSS THE GLOBE</span>
-                    </h2>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-white/10">
-                        {LEGAL.map((block) => (
-                            <div key={block.en} className="bg-[#050505] p-8 md:p-10">
-                                <div className="flex items-baseline justify-between mb-8">
-                                    <h4 className="text-2xl md:text-3xl font-black uppercase tracking-tighter">{block.en}</h4>
+                <div className="relative z-10 flex h-full flex-col justify-center px-6 md:px-10 py-24 lg:py-16">
+                    <div className="mx-auto w-full max-w-7xl">
+                        <div className="mb-6 md:mb-10">
+                            <h2 className="text-3xl md:text-6xl font-black uppercase tracking-tighter">
+                                LEGAL FRAMES
+                                <span className="text-base md:text-lg font-mono text-red-500 tracking-[0.5em] block mt-2">
+                                    ACROSS THE GLOBE
+                                </span>
+                            </h2>
+                            <p className="font-mono text-sm md:text-base text-white/40 mt-4 max-w-3xl leading-relaxed">
+                                Each frame below is a law that allowed, limited or failed to stop surveillance. Click a law to read the text.
+                            </p>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-white/10">
+                            {LEGAL.map((block) => (
+                                <div key={block.en} className="bg-black/70 backdrop-blur-sm p-6 md:p-7">
+                                    <h4 className="text-xl md:text-2xl font-black uppercase tracking-tighter mb-4">{block.en}</h4>
+                                    <ul className="space-y-3">
+                                        {block.items.map((item) => (
+                                            <li key={item.title} className="border-t border-white/10 pt-3">
+                                                <a
+                                                    href={item.href}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="group flex items-baseline justify-between gap-3 font-mono text-[16px] leading-snug text-white/80 hover:text-red-500 transition-colors duration-200"
+                                                >
+                                                    {item.title}
+                                                    <span aria-hidden="true" className="text-red-500/50 group-hover:text-red-500">↗</span>
+                                                </a>
+                                                {item.detail && (
+                                                    <p className="font-mono text-[14px] text-white/40 mt-1.5 leading-relaxed">{item.detail}</p>
+                                                )}
+                                            </li>
+                                        ))}
+                                    </ul>
                                 </div>
-                                <ul className="space-y-5">
-                                    {block.items.map(([title, detail], j) => (
-                                        <li key={j} className="border-t border-white/10 pt-4">
-                                            <p className="font-mono text-[18px] text-white/80 leading-snug">{title}</p>
-                                            {detail && (
-                                                <p className="font-mono text-[17px] text-white/40 mt-2 leading-relaxed">{detail}</p>
-                                            )}
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                        ))}
+                            ))}
+                        </div>
                     </div>
                 </div>
             </section>
@@ -897,6 +1232,8 @@ export default function RussianSamuraiPage() {
                     </div>
                 </div>
             </footer>
+
+            {openSlide && <SlidePanel slide={openSlide.slide} part={openSlide.part} onClose={() => setOpenSlide(null)} />}
 
             <style jsx global>{`
                 .no-scrollbar::-webkit-scrollbar {
