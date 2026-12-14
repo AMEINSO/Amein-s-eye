@@ -19,6 +19,15 @@ section[id] {
   scroll-margin-top: 96px;
 }
 
+/* full-screen sections have their own top padding for the fixed header */
+section[id^='part-'],
+#parts,
+#legal,
+#conclusion,
+#sources {
+  scroll-margin-top: 0;
+}
+
 /* scroll cue line beside the hero, as in the deck's index.html */
 @keyframes cue {
   0% {
