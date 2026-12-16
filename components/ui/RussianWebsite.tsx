@@ -700,7 +700,7 @@ const SlicedImage = ({
 
                 <h2
                     ref={titleRef}
-                    className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 text-[16vw] md:text-[11vw] leading-none font-bold text-white mix-blend-difference pointer-events-none font-mono text-center"
+                    className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 text-[13vw] md:text-[11vw] leading-none font-bold text-white mix-blend-difference pointer-events-none font-mono text-center whitespace-nowrap"
                 >
                     {title}
                 </h2>
@@ -886,6 +886,39 @@ const SlideCard = ({ slide }: { slide: Slide }) => (
     </article>
 );
 
+const HERO_LOGO_FILL = [
+    'M226,205.3h-45.7L132,132v73.3H86.3V59.5H132l48.4,74.5V59.5H226V205.3z',
+    'M279.9,197c-11.5-6.4-20.5-15.4-27.3-26.8c-6.7-11.4-10.1-24.2-10.1-38.5c0-14.3,3.4-27.1,10.1-38.5c6.7-11.4,15.8-20.3,27.3-26.7c11.5-6.4,24-9.6,37.8-9.6c13.7,0,26.3,3.2,37.7,9.6c11.4,6.4,20.4,15.3,27.1,26.7c6.7,11.4,10,24.2,10,38.5c0,14.3-3.3,27.1-10,38.5c-6.7,11.4-15.7,20.3-27.2,26.8c-11.5,6.5-24,9.7-37.6,9.7C303.9,206.7,291.3,203.5,279.9,197z M338.6,155.4c4.9-5.8,7.4-13.7,7.4-23.6c0-10-2.5-17.9-7.4-23.8c-4.9-5.8-11.9-8.7-21-8.7c-9.2,0-16.3,2.9-21.2,8.7c-4.9,5.8-7.4,13.8-7.4,23.8c0,9.9,2.5,17.7,7.4,23.6c4.9,5.8,12,8.7,21.2,8.7C326.7,164.1,333.7,161.2,338.6,155.4z',
+    'M453.5,59.5v82.1c0,6.7,1.5,12,4.4,16c2.9,3.9,7.7,5.9,14.3,5.9s11.5-2,14.6-5.9c3.2-3.9,4.7-9.2,4.7-16V59.5H537v82.1c0,13.9-2.9,25.7-8.6,35.5c-5.8,9.8-13.7,17.2-23.7,22.1c-10,4.9-21.2,7.4-33.5,7.4s-23.3-2.5-32.8-7.4c-9.5-4.9-17-12.3-22.3-22c-5.4-9.7-8-21.6-8-35.6V59.5H453.5z',
+    'M630,205.3L602.7,153h-0.2v52.3h-45.7V59.5h67.9c11.8,0,21.9,2.1,30.3,6.3c8.4,4.2,14.6,9.9,18.8,17.1c4.2,7.2,6.3,15.3,6.3,24.4c0,9.7-2.7,18.4-8.1,25.9c-5.4,7.5-13.2,13-23.4,16.3l31.7,55.8H630z M602.5,122.5h18.1c4.4,0,7.7-1,9.9-3c2.2-2,3.3-5.1,3.3-9.4c0-3.8-1.1-6.9-3.4-9.1c-2.3-2.2-5.5-3.3-9.8-3.3h-18.1V122.5z',
+    'M834.6,59.5L782.3,161v44.2h-45.7V161L684.4,59.5h52.3l23.3,51.7l23.3-51.7H834.6z',
+    'M938.3,183.2h-48.6l-7.2,22h-48l53.3-145.7h52.7l53.1,145.7h-48.2L938.3,183.2z M927.2,148.9l-13.2-40.5l-13.2,40.5H927.2z',
+];
+
+const HERO_LOGO_OUTLINE = [
+    'M226,375.3h-45.7L132,302.1v73.3H86.3V229.6H132l48.4,74.5v-74.5H226V375.3z',
+    'M279.9,367.1c-11.5-6.4-20.5-15.4-27.3-26.8c-6.7-11.4-10.1-24.2-10.1-38.5c0-14.3,3.4-27.1,10.1-38.5c6.7-11.4,15.8-20.3,27.3-26.7c11.5-6.4,24-9.6,37.8-9.6c13.7,0,26.3,3.2,37.7,9.6c11.4,6.4,20.4,15.3,27.1,26.7c6.7,11.4,10,24.2,10,38.5c0,14.3-3.3,27.1-10,38.5c-6.7,11.4-15.7,20.3-27.2,26.8c-11.5,6.5-24,9.7-37.6,9.7C303.9,376.8,291.3,373.6,279.9,367.1z M338.6,325.4c4.9-5.8,7.4-13.7,7.4-23.6c0-10-2.5-17.9-7.4-23.8c-4.9-5.8-11.9-8.7-21-8.7c-9.2,0-16.3,2.9-21.2,8.7c-4.9,5.8-7.4,13.8-7.4,23.8c0,9.9,2.5,17.7,7.4,23.6c4.9,5.8,12,8.7,21.2,8.7C326.7,334.2,333.7,331.3,338.6,325.4z',
+    'M453.5,229.6v82.1c0,6.7,1.5,12,4.4,16c2.9,3.9,7.7,5.9,14.3,5.9s11.5-2,14.6-5.9c3.2-3.9,4.7-9.2,4.7-16v-82.1H537v82.1c0,13.9-2.9,25.7-8.6,35.5c-5.8,9.8-13.7,17.2-23.7,22.1c-10,4.9-21.2,7.4-33.5,7.4s-23.3-2.5-32.8-7.4c-9.5-4.9-17-12.3-22.3-22c-5.4-9.7-8-21.6-8-35.6v-82.1H453.5z',
+    'M630,375.3l-27.4-52.3h-0.2v52.3h-45.7V229.6h67.9c11.8,0,21.9,2.1,30.3,6.3c8.4,4.2,14.6,9.9,18.8,17.1c4.2,7.2,6.3,15.3,6.3,24.4c0,9.7-2.7,18.4-8.1,25.9c-5.4,7.5-13.2,13-23.4,16.3l31.7,55.8H630z M602.5,292.6h18.1c4.4,0,7.7-1,9.9-3c2.2-2,3.3-5.1,3.3-9.4c0-3.8-1.1-6.9-3.4-9.1c-2.3-2.2-5.5-3.3-9.8-3.3h-18.1V292.6z',
+    'M834.6,229.6l-52.3,101.5v44.2h-45.7v-44.2l-52.3-101.5h52.3l23.3,51.7l23.3-51.7H834.6z',
+    'M938.3,353.3h-48.6l-7.2,22h-48l53.3-145.7h52.7l53.1,145.7h-48.2L938.3,353.3z M927.2,319l-13.2-40.5L900.9,319H927.2z',
+];
+
+const HeroLogo = () => (
+    <svg viewBox="80 52 920 332" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NOURYA NOURYA" className="block w-[clamp(260px,62vw,680px)] h-auto mx-auto">
+        <g>
+            {HERO_LOGO_FILL.map((d, i) => (
+                <path key={i} d={d} fill="#fff" />
+            ))}
+        </g>
+        <g>
+            {HERO_LOGO_OUTLINE.map((d, i) => (
+                <path key={i} d={d} fill="none" stroke="#fff" strokeWidth="5" />
+            ))}
+        </g>
+    </svg>
+);
+
 export default function RussianSamuraiPage() {
     return (
         <main className="min-h-screen bg-[#050505] text-white font-sans selection:bg-red-600 selection:text-white">
@@ -909,33 +942,12 @@ export default function RussianSamuraiPage() {
                 </div>
             </header>
 
-            <section className="relative h-[200vh]">
-                <div className="sticky top-0 h-screen flex flex-col items-center justify-center overflow-hidden px-6">
-                <div className="absolute inset-0 flex items-center justify-center opacity-[0.06] pointer-events-none">
-                    <span className="text-[30vw] font-bold leading-none tracking-tighter blur-sm text-red-600">WATCH</span>
-                </div>
-                <div className="absolute inset-x-0 bottom-0 h-[40%] pointer-events-none bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
-                <div className="relative z-10 text-center space-y-5 md:space-y-7 flex flex-col items-center [text-shadow:0_0_48px_rgba(0,0,0,0.95),0_0_18px_rgba(0,0,0,0.8)]">
-                    <TypeReveal
-                        text="Scroll to Initialize"
-                        start="top bottom"
-                        className="font-mono text-red-500 text-[14px] md:text-lg tracking-[0.5em] uppercase block"
-                    />
-                    <RevealUp delay={0.2} start="top bottom" className="text-5xl sm:text-7xl md:text-9xl font-black uppercase tracking-tighter">
-                        EVERYONE <br />
-                        <span className="text-transparent stroke-text">IS WATCHING</span>
-                    </RevealUp>
-                    <RevealUp delay={0.5} start="top bottom" className="font-mono text-[14px] md:text-base text-white/40 tracking-[0.3em] uppercase">
-                        <span className="block sm:inline">18 slides · six parts</span>
-                        <span className="hidden sm:inline"> · </span>
-                        <span className="block sm:inline">20 minutes · 11 Dec 2026</span>
-                    </RevealUp>
-                </div>
-                <div className="absolute left-1/2 -translate-x-1/2 bottom-7 md:bottom-10 flex flex-col items-center gap-3 pointer-events-none">
-                    <span className="font-mono text-[13px] md:text-[14px] tracking-[0.45em] text-white/40 uppercase">Scroll</span>
-                    <div className="w-px h-12 md:h-16 bg-gradient-to-b from-white to-transparent animate-[cue_2.2s_ease-in-out_infinite]" />
-                </div>
-                </div>
+            <header className="relative z-[2] h-[100svh]" id="hero" aria-hidden="true" />
+
+            <section className="head relative z-10 px-[clamp(1.25rem,5vw,4rem)] pt-[clamp(5rem,14vh,9rem)] pb-0 text-center">
+                <h1 className="m-0 leading-none text-center">
+                    <HeroLogo />
+                </h1>
             </section>
 
             <section className="min-h-[40vh] flex items-center justify-center relative z-10 px-8 py-16 md:py-24">
@@ -978,7 +990,7 @@ export default function RussianSamuraiPage() {
                     </div>
 
                     <RevealUp delay={0.1} className="mt-6">
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-white/10">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-white/10">
                             {[
                                 { label: 'LEGAL FRAMES', href: '#legal', note: 'MOROCCO · USA · CHINA' },
                                 { label: 'CONCLUSION', href: '#conclusion', note: 'SLIDE 18' },
@@ -988,12 +1000,12 @@ export default function RussianSamuraiPage() {
                                 <a
                                     key={item.href}
                                     href={item.href}
-                                    className="group bg-[#050505] p-5 md:p-6 hover:bg-white/[0.03] transition-colors duration-500 flex items-baseline justify-between gap-4"
+                                    className="group bg-[#050505] p-5 md:p-6 hover:bg-white/[0.03] transition-colors duration-500 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 min-w-0"
                                 >
-                                    <span className="font-mono text-[14px] tracking-[0.3em] text-white/70 group-hover:text-red-500 transition-colors duration-500">
+                                    <span className="font-mono text-[14px] tracking-[0.3em] text-white/70 group-hover:text-red-500 transition-colors duration-500 break-words min-w-0">
                                         {item.label}
                                     </span>
-                                    <span className="font-mono text-[13px] tracking-[0.2em] text-white/25">{item.note}</span>
+                                    <span className="font-mono text-[13px] tracking-[0.2em] text-white/25 whitespace-nowrap">{item.note}</span>
                                 </a>
                             ))}
                         </div>
