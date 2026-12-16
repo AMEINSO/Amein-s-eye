@@ -524,23 +524,23 @@ const SOURCES = [
     { label: 'TelQuel — Press freedom archive', href: 'https://telquel.ma/tag/liberte-de-la-presse' },
 ];
 
-const DETECTIVE_SECTIONS: { title: string; cards: { data: string; answer: string }[] }[] = [
+const DETECTIVE_SECTIONS: { title: string; cards: { data: string; answer: string; img?: string }[] }[] = [
     {
         title: 'Oujda Locations',
         cards: [
-            { data: '2, 17, 20, 25, 31, PF, ADM', answer: 'University Med 1st round point' },
-            { data: '34.68°N, 1.91°W, Gate, 1325', answer: 'Bab Sidi Abd el Ouahab' },
-            { data: 'Mme Lemdersi, 2004, +5, M&C', answer: 'ENCG Oujda' },
-            { data: 'Gharnati music, moorish/hispano, 48 Rue, Parc', answer: 'Dar Essebti' },
+            { data: '2, 17, 20, 25, 31, PF, ADM', answer: 'University Med 1st round point', img: '/art/detective/01.webp' },
+            { data: '34.68°N, 1.91°W, Gate, 1325', answer: 'Bab Sidi Abd el Ouahab', img: '/art/detective/02.webp' },
+            { data: 'Mme Lemdersi, 2004, +5, M&C', answer: 'ENCG Oujda', img: '/art/detective/03.webp' },
+            { data: 'Gharnati music, moorish/hispano, 48 Rue, Parc', answer: 'Dar Essebti', img: '/art/detective/04.webp' },
         ],
     },
     {
         title: 'Famous Figures',
         cards: [
-            { data: '14, 20, 05, Boeing 727, Chenna, Skhirat', answer: 'General Mohammed Oufkir' },
-            { data: 'Cairo, asteroid 296753, Doubt/faith, 09.10.31', answer: 'Dr Mustapha Kamal Mahmoud Houssein' },
-            { data: 'Haddad, Ye all the love, 92, 150M, 11.20, civil war', answer: 'Nouhad Wadie Haddad aka Fairuz' },
-            { data: '0033, Big screens, 59, 007, 2010, Lubna Azabal', answer: 'To be provided' },
+            { data: '14, 20, 05, Boeing 727, Chenna, Skhirat', answer: 'General Mohammed Oufkir', img: '/art/detective/05.webp' },
+            { data: 'Cairo, asteroid 296753, Doubt/faith, 09.10.31', answer: 'Dr Mustapha Kamal Mahmoud Houssein', img: '/art/detective/06.webp' },
+            { data: 'Haddad, Ye all the love, 92, 150M, 11.20, civil war', answer: 'Nouhad Wadie Haddad aka Fairuz', img: '/art/detective/07.webp' },
+            { data: '0033, Big screens, 59, 007, 2010, Lubna Azabal', answer: 'Denis Villeneuve', img: '/art/detective/08.webp' },
         ],
     },
     {
@@ -554,7 +554,7 @@ const DETECTIVE_SECTIONS: { title: string; cards: { data: string; answer: string
     },
 ];
 
-const DataDetectiveCard = ({ data, answer, index }: { data: string; answer: string; index: number }) => {
+const DataDetectiveCard = ({ data, answer, img, index }: { data: string; answer: string; img?: string; index: number }) => {
     const [revealed, setRevealed] = useState(false);
     const [remaining, setRemaining] = useState(7 * 60);
     const revealedRef = useRef(revealed);
@@ -587,6 +587,13 @@ const DataDetectiveCard = ({ data, answer, index }: { data: string; answer: stri
             {revealed ? (
                 <div className="border-l border-red-600/50 pl-4">
                     <p className="font-mono text-[12px] tracking-[0.3em] text-red-500 uppercase mb-2">ANSWER</p>
+                    {img && (
+                        <img
+                            src={img}
+                            alt={answer}
+                            className="w-full h-48 object-cover mb-3 border border-white/10 grayscale contrast-125 hover:grayscale-0 transition-all duration-500"
+                        />
+                    )}
                     <p className="font-mono text-[16px] md:text-[17px] leading-relaxed text-white/80">{answer}</p>
                 </div>
             ) : (
@@ -1210,7 +1217,7 @@ export default function RussianSamuraiPage() {
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                                 {section.cards.map((card, i) => (
                                     <RevealUp key={i} delay={i * 0.05} className="h-full">
-                                        <DataDetectiveCard data={card.data} answer={card.answer} index={i} />
+                                        <DataDetectiveCard data={card.data} answer={card.answer} img={card.img} index={i} />
                                     </RevealUp>
                                 ))}
                             </div>
