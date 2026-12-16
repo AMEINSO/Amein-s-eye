@@ -59,26 +59,6 @@ section[id^='part-'] {
   }
 }
 
-/* slow breathing zoom on the intro eye, so stills read as moving footage */
-@keyframes eye-breathe {
-  from {
-    transform: scale(1);
-  }
-  to {
-    transform: scale(1.06);
-  }
-}
-
-.eye-layer {
-  animation: eye-breathe 9s ease-in-out infinite alternate;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .eye-layer {
-    animation: none;
-  }
-}
-
 /* slide explanation panel */
 @keyframes fade-in {
   from {

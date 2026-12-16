@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 const FRAMES = ['/art/eye-1.webp', '/art/eye-2.webp', '/art/eye-3.webp'];
-const FILES = ['/eye.gif', '/art/eye.gif', '/eye.mp4', '/art/eye.mp4'];
+const FILES = ['/eye.mp4', '/art/eye.mp4', '/eye.gif', '/art/eye.gif'];
 
 // A full loop of a frame: hold the still, then dissolve into the next one.
 const SEGMENT_MS = 1600;
@@ -15,18 +15,23 @@ const smoothstep = (p: number) => p * p * (3 - 2 * p);
 
 export default function EyeIntro({ frames = FRAMES }: { frames?: string[] }) {
     const rootRef = useRef<HTMLDivElement>(null);
+    const videoRef = useRef<HTMLVideoElement>(null);
     const imgRefs = useRef<HTMLImageElement[]>([]);
     const [file, setFile] = useState<string | null>(null);
 
+    // Prefer a looping video, as in the reference index.html. Fall back to stills.
     useEffect(() => {
         let dead = false;
         const test = (i: number) => {
             if (dead) return;
             if (i >= FILES.length) return;
-            const el = document.createElement(FILES[i].endsWith('.mp4') ? 'video' : 'img') as HTMLVideoElement & HTMLImageElement;
-            el.onload = () => {
+            const isVideo = FILES[i].endsWith('.mp4');
+            const el = document.createElement(isVideo ? 'video' : 'img') as HTMLVideoElement & HTMLImageElement;
+            const ok = () => {
                 if (!dead) setFile(FILES[i]);
             };
+            el.onload = ok;
+            if (isVideo) el.onloadeddata = ok;
             el.onerror = () => test(i + 1);
             el.src = FILES[i];
         };
@@ -35,6 +40,27 @@ export default function EyeIntro({ frames = FRAMES }: { frames?: string[] }) {
             dead = true;
         };
     }, []);
+
+    // Silent, UI-less looping video. Retry play on the first touch or click.
+    useEffect(() => {
+        if (!file || !file.endsWith('.mp4')) return;
+        const vid = videoRef.current;
+        if (!vid) return;
+        vid.muted = true;
+        vid.defaultMuted = true;
+        vid.controls = false;
+        const go = () => {
+            const p = vid.play();
+            if (p && p.catch) p.catch(() => {});
+        };
+        go();
+        document.addEventListener('touchstart', go, { once: true });
+        document.addEventListener('click', go, { once: true });
+        return () => {
+            document.removeEventListener('touchstart', go);
+            document.removeEventListener('click', go);
+        };
+    }, [file]);
 
     // Frame loop: one continuous requestAnimationFrame blend, so the eye never
     // stops between frames the way a timed swap does.
@@ -63,7 +89,7 @@ export default function EyeIntro({ frames = FRAMES }: { frames?: string[] }) {
     }, [file, frames]);
 
     // Scroll fade: measured target, then damped towards it every frame and
-    // eased with smoothstep. Same curve as the deck's index.html.
+    // eased with smoothstep. Same curve as the reference index.html.
     useEffect(() => {
         const el = rootRef.current;
         if (!el) return;
@@ -117,56 +143,38 @@ export default function EyeIntro({ frames = FRAMES }: { frames?: string[] }) {
             style={{ opacity: 1, transform: 'scale(1)' }}
             aria-hidden="true"
         >
-            <div className="absolute inset-0 flex items-center justify-center">
-                <div className="absolute inset-0">
-                <div className="eye-layer relative w-full h-full">
-                    {file && !isVideo && (
-                        <img src={file} alt="" className="absolute inset-0 w-full h-full object-cover" />
-                    )}
+            {file && !isVideo && (
+                <img src={file} alt="" className="absolute inset-0 w-full h-full object-cover" />
+            )}
 
-                    {isVideo && (
-                        <video
-                            src={file as string}
-                            autoPlay
-                            muted
-                            loop
-                            playsInline
-                            disablePictureInPicture
-                            controlsList="nodownload nofullscreen noremoteplayback"
-                            tabIndex={-1}
-                            className="absolute inset-0 w-full h-full object-cover"
-                        />
-                    )}
+            {isVideo && (
+                <video
+                    ref={videoRef}
+                    src={file as string}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    disablePictureInPicture
+                    controlsList="nodownload nofullscreen noremoteplayback"
+                    tabIndex={-1}
+                    className="absolute inset-0 w-full h-full object-cover"
+                />
+            )}
 
-                    {!file &&
-                        frames.map((src, i) => (
-                            <img
-                                key={src}
-                                ref={(node) => {
-                                    if (node) imgRefs.current[i] = node;
-                                }}
-                                src={src}
-                                alt=""
-                                className="absolute inset-0 w-full h-full object-cover will-change-[opacity]"
-                                style={{ opacity: i === 0 ? 1 : 0 }}
-                            />
-                        ))}
-                </div>
-                </div>
-            </div>
-
-            <div className="absolute inset-x-0 bottom-10 md:bottom-14 flex flex-col items-center gap-3 text-center px-6">
-                <p className="font-mono text-[13px] md:text-[15px] tracking-[0.5em] text-white/70 uppercase">Everyone is watching</p>
-                <p className="font-mono text-[11px] md:text-[12px] tracking-[0.5em] text-white/30 uppercase">Scroll to enter</p>
-            </div>
-
-            <div
-                className="absolute inset-0 opacity-[0.18] pointer-events-none"
-                style={{
-                    background: 'linear-gradient(rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.45) 50%)',
-                    backgroundSize: '100% 3px',
-                }}
-            ></div>
+            {!file &&
+                frames.map((src, i) => (
+                    <img
+                        key={src}
+                        ref={(node) => {
+                            if (node) imgRefs.current[i] = node;
+                        }}
+                        src={src}
+                        alt=""
+                        className="absolute inset-0 w-full h-full object-cover will-change-[opacity]"
+                        style={{ opacity: i === 0 ? 1 : 0 }}
+                    />
+                ))}
         </div>
     );
 }
