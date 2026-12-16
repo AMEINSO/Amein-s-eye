@@ -359,6 +359,8 @@ const PARTS: Part[] = [
                     'Link to the chapter: the intrinsic loss of freedom, meaning self-censorship (pp. 146–147).',
                 ],
                 note: 'Balance: Morocco has repeatedly denied using spyware against its citizens.',
+                portrait: '/art/radi.webp',
+                portraitCaption: 'Omar Radi, the Moroccan journalist whose phone was targeted with Pegasus.',
                 detail: [
                     'Pegasus installs itself through a missed call or a text. It then sends messages, photos, location and microphone audio to the operator.',
                     'Amnesty found the spyware on Radi\u2019s phone by forensic analysis and linked the operator to the Moroccan state.',
