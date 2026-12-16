@@ -18,6 +18,7 @@ type Slide = {
     columns?: { title: string; items: string[] }[];
     note?: string;
     portrait?: string;
+    portraitCaption?: string;
     detail?: string[];
     links?: SlideLink[];
 };
@@ -394,6 +395,8 @@ const PARTS: Part[] = [
                     'No source found ties him to spyware, so present him as judicial pressure and monitoring of speech online.',
                 ],
                 note: 'Spelling varies (El Mahdaoui, El Mehdaoui). Pick one.',
+                portrait: '/art/mahdaoui.webp',
+                portraitCaption: 'Hamid El Mahdaoui, the editor of Badil.info.',
                 detail: [
                     'Five separate proceedings, a prison sentence and a fine show judicial pressure used instead of direct censorship.',
                     'Monitoring online speech and prosecuting it gives the same result as censorship: silence.',
@@ -805,11 +808,11 @@ const SlideCard = ({ slide }: { slide: Slide }) => (
             <div className="mb-5 flex items-center gap-4 md:gap-5">
                 <img
                     src={slide.portrait}
-                    alt="Edward Snowden"
+                    alt={slide.portraitCaption || 'Edward Snowden'}
                     className="h-32 w-32 md:h-36 md:w-36 shrink-0 object-cover grayscale contrast-125"
                 />
                 <p className="font-mono text-[15px] leading-relaxed text-white/35">
-                    Edward Snowden, the contractor who copied the files and gave them to the press.
+                    {slide.portraitCaption || 'Edward Snowden, the contractor who copied the files and gave them to the press.'}
                 </p>
             </div>
         )}
