@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import EyeIntro from './EyeIntro';
@@ -524,6 +524,84 @@ const SOURCES = [
     { label: 'TelQuel — Press freedom archive', href: 'https://telquel.ma/tag/liberte-de-la-presse' },
 ];
 
+const DETECTIVE_SECTIONS: { title: string; cards: { data: string; answer: string }[] }[] = [
+    {
+        title: 'Oujda Locations',
+        cards: [
+            { data: '2, 17, 20, 25, 31, PF, ADM', answer: 'University Med 1st round point' },
+            { data: '34.68°N, 1.91°W, Gate, 1325', answer: 'Bab Sidi Abd el Ouahab' },
+            { data: 'Mme Lemdersi, 2004, +5, M&C', answer: 'ENCG Oujda' },
+            { data: 'Gharnati music, moorish/hispano, 48 Rue, Parc', answer: 'Dar Essebti' },
+        ],
+    },
+    {
+        title: 'Famous Figures',
+        cards: [
+            { data: '14, 20, 05, Boeing 727, Chenna, Skhirat', answer: 'General Mohammed Oufkir' },
+            { data: 'Cairo, asteroid 296753, Doubt/faith, 09.10.31', answer: 'Dr Mustapha Kamal Mahmoud Houssein' },
+            { data: 'Haddad, Ye all the love, 92, 150M, 11.20, civil war', answer: 'Nouhad Wadie Haddad aka Fairuz' },
+            { data: '0033, Big screens, 59, 007, 2010, Lubna Azabal', answer: 'To be provided' },
+        ],
+    },
+    {
+        title: 'Surroundings and Colleagues',
+        cards: [
+            { data: 'Unethical Haha', answer: 'To be provided from the web' },
+            { data: 'Data to be provided from the web', answer: 'To be provided' },
+            { data: 'Data to be provided from the web', answer: 'To be provided' },
+            { data: 'Data to be provided from the web', answer: 'To be provided' },
+        ],
+    },
+];
+
+const DataDetectiveCard = ({ data, answer, index }: { data: string; answer: string; index: number }) => {
+    const [revealed, setRevealed] = useState(false);
+    const [remaining, setRemaining] = useState(7 * 60);
+    const revealedRef = useRef(revealed);
+    useEffect(() => {
+        revealedRef.current = revealed;
+    }, [revealed]);
+    useEffect(() => {
+        const id = setInterval(() => {
+            if (revealedRef.current) return;
+            setRemaining((prev) => {
+                if (prev <= 1) {
+                    setRevealed(true);
+                    return 0;
+                }
+                return prev - 1;
+            });
+        }, 1000);
+        return () => clearInterval(id);
+    }, []);
+    const mins = Math.floor(remaining / 60);
+    const secs = remaining % 60;
+    return (
+        <article className="group relative border border-white/10 p-6 md:p-8 hover:bg-white/[0.02] transition-colors duration-500 overflow-hidden">
+            <div className="flex items-baseline justify-between gap-4 mb-5">
+                <span className="font-mono text-[14px] tracking-[0.4em] text-red-500 uppercase">CARD {String(index + 1).padStart(2, '0')}</span>
+                <span className="font-mono text-[14px] text-white/40 tracking-[0.2em]">{String(mins).padStart(2, '0')}:{String(secs).padStart(2, '0')}</span>
+            </div>
+            <p className="font-mono text-[12px] tracking-[0.3em] text-white/40 uppercase mb-3">DATA</p>
+            <p className="font-mono text-[16px] md:text-[17px] leading-relaxed text-white/70 mb-6">{data}</p>
+            {revealed ? (
+                <div className="border-l border-red-600/50 pl-4">
+                    <p className="font-mono text-[12px] tracking-[0.3em] text-red-500 uppercase mb-2">ANSWER</p>
+                    <p className="font-mono text-[16px] md:text-[17px] leading-relaxed text-white/80">{answer}</p>
+                </div>
+            ) : (
+                <button
+                    type="button"
+                    onClick={() => setRevealed(true)}
+                    className="font-mono text-[13px] tracking-[0.3em] uppercase border border-white/20 px-4 py-2 text-white/60 hover:text-red-500 hover:border-red-500/60 transition-colors duration-300"
+                >
+                    Reveal answer
+                </button>
+            )}
+        </article>
+    );
+};
+
 const SlicedImage = ({
     src,
     title,
@@ -884,11 +962,12 @@ export default function RussianSamuraiPage() {
                     </div>
 
                     <RevealUp delay={0.1} className="mt-6">
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-px bg-white/10">
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-white/10">
                             {[
                                 { label: 'LEGAL FRAMES', href: '#legal', note: 'MOROCCO · USA · CHINA' },
                                 { label: 'CONCLUSION', href: '#conclusion', note: 'SLIDE 18' },
                                 { label: 'SOURCES', href: '#sources', note: '13 REFERENCES' },
+                                { label: 'DATA DETECTIVE', href: '#data-detective', note: '12 CARDS' },
                             ].map((item) => (
                                 <a
                                     key={item.href}
@@ -1102,6 +1181,41 @@ export default function RussianSamuraiPage() {
                             Everyone Is Watching — Understanding Digital Culture, pp. 118–149 — 11 December 2026
                         </p>
                     </RevealUp>
+                </div>
+            </section>
+
+            <section id="data-detective" className="relative z-10 px-8 py-20 md:py-28">
+                <div className="max-w-7xl mx-auto w-full">
+                    <RevealUp>
+                        <p className="font-mono text-base text-red-500 tracking-[0.5em] uppercase mb-6">ACTIVITY // DATA DETECTIVE</p>
+                    </RevealUp>
+                    <RevealUp delay={0.1}>
+                        <h2 className="text-4xl md:text-7xl font-black uppercase tracking-tighter leading-none max-w-4xl mb-6">
+                            DATA DETECTIVE
+                        </h2>
+                    </RevealUp>
+                    <RevealUp delay={0.15}>
+                        <p className="font-mono text-base md:text-lg text-white/45 max-w-3xl leading-relaxed border-l border-red-600/50 pl-5 mb-12">
+                            Twelve cards. Three sections. Each card hides one answer behind a clue. Click to reveal. Each card carries a seven-minute timer.
+                        </p>
+                    </RevealUp>
+                    {DETECTIVE_SECTIONS.map((section) => (
+                        <div key={section.title} className="mb-16">
+                            <RevealUp>
+                                <h3 className="text-2xl md:text-4xl font-black uppercase tracking-tighter mb-6 text-white/90">
+                                    {section.title}
+                                    <span className="font-mono text-[13px] tracking-[0.3em] text-red-500/80 ml-4">{section.cards.length} CARDS</span>
+                                </h3>
+                            </RevealUp>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                                {section.cards.map((card, i) => (
+                                    <RevealUp key={i} delay={i * 0.05} className="h-full">
+                                        <DataDetectiveCard data={card.data} answer={card.answer} index={i} />
+                                    </RevealUp>
+                                ))}
+                            </div>
+                        </div>
+                    ))}
                 </div>
             </section>
 
