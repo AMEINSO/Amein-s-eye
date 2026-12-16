@@ -272,6 +272,8 @@ const PARTS: Part[] = [
                     'Data comes from surveillance footage, "wifi sniffers" and security checkpoints (China Digital Times).',
                 ],
                 note: 'HRW, 2018.',
+                portrait: '/art/uyghur.webp',
+                portraitCaption: 'A protester wears a mask with the Uyghur flag and a Chinese flag over the mouth.',
                 detail: [
                     'IJOP joins police files, camera footage, wifi sniffers and checkpoint records, then scores each person and sends warnings to officers.',
                     'HRW based the report on an internal manual and on lists of people who were sent to detention programmes.',
