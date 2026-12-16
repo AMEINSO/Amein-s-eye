@@ -21,16 +21,6 @@ body.panel-open {
 }
 
 section[id] {
-  scroll-margin-top: 96px;
-}
-
-
-/* full-screen sections start at the very top of the viewport */
-#parts,
-#legal,
-#conclusion,
-#sources,
-section[id^='part-'] {
   scroll-margin-top: 0;
 }
 

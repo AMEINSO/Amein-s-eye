@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { createPortal } from 'react-dom';
 import EyeIntro from './EyeIntro';
 
 if (typeof window !== 'undefined') {
@@ -565,11 +566,18 @@ const DETECTIVE_SECTIONS: { title: string; cards: { data: string; answer: string
 
 const DataDetectiveCard = ({ data, answer, img, index }: { data: string; answer: string; img?: string; index: number }) => {
     const [revealed, setRevealed] = useState(false);
+    const [open, setOpen] = useState(false);
     const [remaining, setRemaining] = useState(7 * 60);
     const revealedRef = useRef(revealed);
+    const cardRef = useRef<HTMLElement>(null);
+    const panelRef = useRef<HTMLDivElement>(null);
+    const backdropRef = useRef<HTMLDivElement>(null);
+    const rectRef = useRef<{ left: number; top: number; width: number; height: number } | null>(null);
+
     useEffect(() => {
         revealedRef.current = revealed;
     }, [revealed]);
+
     useEffect(() => {
         const id = setInterval(() => {
             if (revealedRef.current) return;
@@ -583,133 +591,143 @@ const DataDetectiveCard = ({ data, answer, img, index }: { data: string; answer:
         }, 1000);
         return () => clearInterval(id);
     }, []);
-    const mins = Math.floor(remaining / 60);
-    const secs = remaining % 60;
-    return (
-        <article className="group relative border border-white/10 p-6 md:p-8 hover:bg-white/[0.02] transition-colors duration-500 overflow-hidden">
-            <div className="flex items-baseline justify-between gap-4 mb-5">
-                <span className="font-mono text-[14px] tracking-[0.4em] text-red-500 uppercase">CARD {String(index + 1).padStart(2, '0')}</span>
-                <span className="font-mono text-[14px] text-white/40 tracking-[0.2em]">{String(mins).padStart(2, '0')}:{String(secs).padStart(2, '0')}</span>
-            </div>
-            <p className="font-mono text-[12px] tracking-[0.3em] text-white/40 uppercase mb-3">DATA</p>
-            <p className="font-mono text-[16px] md:text-[17px] leading-relaxed text-white/70 mb-6">{data}</p>
-            {revealed ? (
-                <div className="border-l border-red-600/50 pl-4">
-                    <p className="font-mono text-[12px] tracking-[0.3em] text-red-500 uppercase mb-2">ANSWER</p>
-                    {img && (
-                        <img
-                            src={img}
-                            alt={answer}
-                            className="w-full h-48 object-cover mb-3 border border-white/10 grayscale contrast-125 hover:grayscale-0 transition-all duration-500"
-                        />
-                    )}
-                    <p className="font-mono text-[16px] md:text-[17px] leading-relaxed text-white/80">{answer}</p>
-                </div>
-            ) : (
-                <button
-                    type="button"
-                    onClick={() => setRevealed(true)}
-                    className="font-mono text-[13px] tracking-[0.3em] uppercase border border-white/20 px-4 py-2 text-white/60 hover:text-red-500 hover:border-red-500/60 transition-colors duration-300"
-                >
-                    Reveal answer
-                </button>
-            )}
-        </article>
-    );
-};
 
-const SlicedImage = ({
-    src,
-    title,
-    label,
-    compact = false,
-}: {
-    src: string;
-    title: string;
-    label: string;
-    compact?: boolean;
-}) => {
-    const containerRef = useRef<HTMLDivElement>(null);
-    const topSliceRef = useRef<HTMLDivElement>(null);
-    const bottomSliceRef = useRef<HTMLDivElement>(null);
-    const titleRef = useRef<HTMLHeadingElement>(null);
+    const openMorph = () => {
+        const card = cardRef.current;
+        if (!card) return;
+        const r = card.getBoundingClientRect();
+        rectRef.current = { left: r.left, top: r.top, width: r.width, height: r.height };
+        setRevealed(true);
+        setOpen(true);
+    };
+
+    const closeMorph = () => {
+        const panel = panelRef.current;
+        const r = rectRef.current;
+        if (!panel || !r) {
+            setOpen(false);
+            return;
+        }
+        gsap.killTweensOf(panel);
+        gsap.to(backdropRef.current, { opacity: 0, duration: 0.35, ease: 'power2.in' });
+        gsap.to(panel, {
+            left: r.left,
+            top: r.top,
+            width: r.width,
+            height: r.height,
+            duration: 0.55,
+            ease: 'expo.inOut',
+            onComplete: () => setOpen(false),
+        });
+    };
 
     useEffect(() => {
-        const el = containerRef.current;
-        if (!el) return;
-
-        const tl = gsap.timeline({
-            scrollTrigger: {
-                trigger: el,
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: 0.5,
-            },
-        });
-
-        tl.fromTo(topSliceRef.current, { xPercent: 10, scale: 1.1 }, { xPercent: -10, scale: 1, ease: 'none' }, 0);
-        tl.fromTo(bottomSliceRef.current, { xPercent: -10, scale: 1.1 }, { xPercent: 10, scale: 1, ease: 'none' }, 0);
-
-        tl.fromTo(
-            titleRef.current,
-            { opacity: 0, scale: 1.5, filter: 'blur(10px)' },
-            { opacity: 1, scale: 1, filter: 'blur(0px)', ease: 'power2.out', duration: 0.5 },
-            0.2
+        if (!open) return;
+        const panel = panelRef.current;
+        const r = rectRef.current;
+        if (!panel || !r) return;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const w = Math.min(920, vw * 0.92);
+        const h = Math.min(760, vh * 0.86);
+        const x = (vw - w) / 2;
+        const y = (vh - h) / 2;
+        gsap.set(panel, { left: r.left, top: r.top, width: r.width, height: r.height });
+        gsap.set(backdropRef.current, { opacity: 0 });
+        gsap.to(backdropRef.current, { opacity: 1, duration: 0.45, ease: 'power2.out' });
+        gsap.to(panel, { left: x, top: y, width: w, height: h, duration: 0.8, ease: 'expo.inOut' });
+        const items = panel.querySelectorAll('[data-morph-item]');
+        gsap.fromTo(
+            items,
+            { opacity: 0, y: 26, scale: 0.94, filter: 'blur(8px)' },
+            { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)', duration: 0.6, delay: 0.4, stagger: 0.08, ease: 'power3.out' }
         );
-
-        return () => {
-            tl.scrollTrigger?.kill();
-            tl.kill();
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') closeMorph();
         };
-    }, []);
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [open]);
+
+    const mins = Math.floor(remaining / 60);
+    const secs = remaining % 60;
 
     return (
-        <div
-            ref={containerRef}
-            className={`relative w-full ${
-                compact ? 'h-[45vh] md:h-[60vh]' : 'h-[70vh] md:h-screen'
-            } flex items-center justify-center overflow-hidden my-16 md:my-24 group`}
-        >
-            <div className="relative w-[90%] md:w-[60%] h-[70%] md:h-[80%]">
-                <div
-                    ref={topSliceRef}
-                    className="absolute inset-0 z-10 overflow-hidden"
-                    style={{ clipPath: 'polygon(0 0, 100% 0, 100% 45%, 0 55%)' }}
-                >
-                    <img
-                        src={src}
-                        alt={title}
-                        className="w-full h-full object-cover grayscale contrast-125 brightness-75 group-hover:grayscale-0 transition-all duration-700"
-                    />
-                    <div className="absolute inset-0 bg-white/5 opacity-0 group-hover:opacity-100 mix-blend-overlay pointer-events-none"></div>
+        <>
+            <article
+                ref={cardRef}
+                className="group relative h-full min-h-[300px] lg:min-h-0 border border-white/10 bg-[#050505] p-3 md:p-4 hover:bg-white/[0.03] transition-colors duration-500 overflow-y-auto no-scrollbar flex flex-col"
+            >
+                <div className="flex items-baseline justify-between gap-3 mb-2">
+                    <span className="font-mono text-[11px] md:text-[12px] font-bold tracking-[0.35em] text-red-500 uppercase">CARD {String(index + 1).padStart(2, '0')}</span>
+                    <span className="font-mono text-[12px] md:text-[13px] font-bold text-white/70 tracking-[0.15em]">{String(mins).padStart(2, '0')}:{String(secs).padStart(2, '0')}</span>
                 </div>
-
-                <div
-                    ref={bottomSliceRef}
-                    className="absolute inset-0 z-10 overflow-hidden"
-                    style={{ clipPath: 'polygon(0 55%, 100% 45%, 100% 100%, 0 100%)' }}
-                >
-                    <img
-                        src={src}
-                        alt=""
-                        className="w-full h-full object-cover grayscale contrast-125 brightness-75 group-hover:grayscale-0 transition-all duration-700"
-                    />
-                </div>
-
-                <div className="absolute top-[50%] left-[-10%] right-[-10%] h-[1px] bg-white/20 z-20 rotate-[-2deg] opacity-0 group-hover:opacity-100 transition-all duration-500 blur-[1px]"></div>
-
-                <h2
-                    ref={titleRef}
-                    className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 text-[16vw] md:text-[11vw] leading-none font-bold text-white mix-blend-difference pointer-events-none font-mono text-center"
-                >
-                    {title}
-                </h2>
-            </div>
-
-            <div className="absolute bottom-6 right-6 md:bottom-10 md:right-10 font-mono text-[14px] md:text-base text-white/50">
-                {label}
-            </div>
-        </div>
+                <p className="font-mono text-[10px] md:text-[11px] font-bold tracking-[0.3em] text-white/50 uppercase mb-1.5">DATA</p>
+                <p className="font-mono text-[13px] md:text-[15px] font-bold leading-snug text-white mb-3">{data}</p>
+                {revealed ? (
+                    <button type="button" onClick={openMorph} className="mt-auto text-left border-l-2 border-red-600 pl-3 group/ans">
+                        {img && (
+                            <img
+                                src={img}
+                                alt={answer}
+                                className="w-full h-20 md:h-24 object-cover mb-2 border border-white/10 grayscale contrast-125 group-hover/ans:grayscale-0 transition-all duration-500"
+                            />
+                        )}
+                        <span className="block font-mono text-[10px] md:text-[11px] font-bold tracking-[0.3em] text-red-500 uppercase mb-1">ANSWER — CLICK TO EXPAND</span>
+                        <span className="block font-bold text-[14px] md:text-[15px] text-white leading-snug">{answer}</span>
+                    </button>
+                ) : (
+                    <button
+                        type="button"
+                        onClick={openMorph}
+                        className="mt-auto self-start font-mono text-[11px] md:text-[12px] font-bold tracking-[0.3em] uppercase border border-white/25 px-4 py-2 text-white/80 hover:text-white hover:border-red-500 hover:bg-red-600/20 transition-all duration-300"
+                    >
+                        Reveal answer
+                    </button>
+                )}
+            </article>
+            {open && typeof document !== 'undefined' && createPortal(
+                <div className="fixed inset-0 z-[70]">
+                    <div ref={backdropRef} onClick={closeMorph} className="absolute inset-0 bg-black/85 backdrop-blur-sm" />
+                    <div
+                        ref={panelRef}
+                        className="fixed overflow-hidden bg-[#0a0a0a] border border-white/20 shadow-[0_0_90px_rgba(220,38,38,0.3)]"
+                    >
+                        <div className="relative w-full h-full flex flex-col md:flex-row">
+                            {img && (
+                                <div data-morph-item className="relative md:w-[52%] h-36 md:h-full shrink-0 overflow-hidden bg-black">
+                                    <img src={img} alt={answer} className="w-full h-full object-cover grayscale contrast-125" />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                                </div>
+                            )}
+                            <div className="flex-1 min-h-0 flex flex-col justify-center gap-2 md:gap-3 p-4 md:p-8 overflow-y-auto no-scrollbar">
+                                <p data-morph-item className="font-mono text-[11px] md:text-[12px] font-bold tracking-[0.4em] text-red-500 uppercase">
+                                    CARD {String(index + 1).padStart(2, '0')} // ANSWER
+                                </p>
+                                <p data-morph-item className="font-mono text-[11px] md:text-[12px] font-bold tracking-[0.2em] text-white/50 uppercase">
+                                    DATA
+                                </p>
+                                <p data-morph-item className="font-mono text-[13px] md:text-[15px] leading-relaxed text-white/80">{data}</p>
+                                <div data-morph-item className="border-l-2 border-red-600 pl-4 mt-1">
+                                    <p className="font-mono text-[11px] md:text-[12px] font-bold tracking-[0.3em] text-red-500 uppercase mb-1">ANSWER</p>
+                                    <p className="font-black uppercase tracking-tight text-xl md:text-4xl text-white leading-tight">{answer}</p>
+                                </div>
+                                <button
+                                    data-morph-item
+                                    type="button"
+                                    onClick={closeMorph}
+                                    className="self-start mt-2 font-mono text-[11px] md:text-[12px] font-bold tracking-[0.3em] uppercase border border-white/25 px-4 py-2 text-white/80 hover:text-white hover:border-white transition-colors"
+                                >
+                                    Close
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>,
+                document.body
+            )}
+        </>
     );
 };
 
@@ -800,41 +818,39 @@ const RevealUp = ({ children, className = '', delay = 0, start = 'top 85%' }: { 
 };
 
 const SlideCard = ({ slide }: { slide: Slide }) => (
-    <article className="group relative h-full border border-white/10 p-6 md:p-8 hover:bg-white/[0.02] transition-colors duration-500 overflow-hidden">
-        <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-red-600 to-transparent opacity-0 -translate-x-full group-hover:opacity-100 group-hover:translate-x-full transition-all duration-1000 ease-in-out"></div>
-
-        <div className="flex items-baseline justify-between gap-4 mb-5">
-            <span className="font-mono text-[14px] tracking-[0.4em] text-red-500 uppercase">
+    <article className="group relative h-full min-h-0 border border-white/10 bg-[#050505]/90 p-3 md:p-4 hover:bg-white/[0.03] transition-colors duration-500 overflow-y-auto no-scrollbar">
+        <div className="flex items-baseline justify-between gap-3 mb-2">
+            <span className="font-mono text-[11px] md:text-[12px] font-bold tracking-[0.35em] text-red-500 uppercase">
                 SLIDE {String(slide.no).padStart(2, '0')}
             </span>
-            <span className="font-mono text-[14px] text-white/20">{`[${String(slide.no).padStart(2, '0')}/18]`}</span>
+            <span className="font-mono text-[11px] md:text-[12px] text-white/30">{`[${String(slide.no).padStart(2, '0')}/18]`}</span>
         </div>
 
         {slide.portrait && (
-            <div className="mb-5 flex items-center gap-4 md:gap-5">
+            <div className="mb-2 flex items-center gap-3">
                 <img
                     src={slide.portrait}
                     alt={slide.portraitCaption || 'Edward Snowden'}
-                    className="h-32 w-32 md:h-36 md:w-36 shrink-0 object-cover grayscale contrast-125"
+                    className="h-16 w-16 md:h-20 md:w-20 shrink-0 object-cover grayscale contrast-125 border border-white/10"
                 />
-                <p className="font-mono text-[15px] leading-relaxed text-white/35">
+                <p className="font-mono text-[11px] md:text-[12px] leading-snug text-white/60">
                     {slide.portraitCaption || 'Edward Snowden, the contractor who copied the files and gave them to the press.'}
                 </p>
             </div>
         )}
 
-        <h4 className="text-2xl md:text-3xl font-black uppercase tracking-tight mb-5 text-white group-hover:text-red-500 transition-colors duration-500">
+        <h4 className="text-base md:text-xl font-black uppercase tracking-tight mb-2 text-white leading-tight">
             {slide.title}
         </h4>
 
         {slide.columns && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                 {slide.columns.map((col, i) => (
-                    <div key={col.title} className={i === 0 ? 'border-l border-white/20 pl-4' : 'border-l border-red-600/50 pl-4'}>
-                        <p className="font-mono text-[14px] tracking-[0.3em] text-white/40 uppercase mb-3">{col.title}</p>
-                        <ul className="space-y-2">
+                    <div key={col.title} className={i === 0 ? 'border-l border-white/20 pl-3' : 'border-l border-red-600/60 pl-3'}>
+                        <p className="font-mono text-[11px] md:text-[12px] font-bold tracking-[0.3em] text-white uppercase mb-1.5">{col.title}</p>
+                        <ul className="space-y-1">
                             {col.items.map((item, j) => (
-                                <li key={j} className="font-mono text-[16px] leading-relaxed text-white/50">
+                                <li key={j} className="font-mono text-[12px] md:text-[13px] leading-snug text-white/80">
                                     {item}
                                 </li>
                             ))}
@@ -845,36 +861,36 @@ const SlideCard = ({ slide }: { slide: Slide }) => (
         )}
 
         {slide.points && (
-            <ul className="space-y-3">
+            <ul className="space-y-1.5">
                 {slide.points.map((point, i) => (
-                    <li key={i} className="flex gap-3">
-                        <span className="font-mono text-[14px] text-red-600 pt-1">{`0${i + 1}`}</span>
-                        <p className="font-mono text-[16px] md:text-[17px] leading-relaxed text-white/50">{point}</p>
+                    <li key={i} className="flex gap-2">
+                        <span className="font-mono text-[11px] md:text-[12px] font-bold text-red-500 pt-0.5">{`0${i + 1}`}</span>
+                        <p className="font-mono text-[12px] md:text-[13.5px] font-medium leading-snug text-white/85">{point}</p>
                     </li>
                 ))}
             </ul>
         )}
 
         {slide.note && (
-            <div className="mt-6 border-l border-red-600/40 pl-4">
-                <p className="font-mono text-[15px] leading-relaxed text-white/35">{slide.note}</p>
+            <div className="mt-2 border-l-2 border-red-600/50 pl-3">
+                <p className="font-mono text-[11px] md:text-[12px] leading-snug text-white/60">{slide.note}</p>
             </div>
         )}
 
         {slide.links && slide.links.length > 0 && (
-            <div className="mt-6 border-t border-white/10 pt-4">
-                <p className="font-mono text-[12px] tracking-[0.3em] text-red-500/80 uppercase mb-2">SOURCES</p>
-                <ul className="space-y-1.5">
+            <div className="mt-2 border-t border-white/10 pt-2">
+                <p className="font-mono text-[10px] md:text-[11px] font-bold tracking-[0.3em] text-white uppercase mb-1">SOURCES</p>
+                <ul className="space-y-0.5">
                     {slide.links.map((link) => (
                         <li key={link.href}>
                             <a
                                 href={link.href}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="group inline-flex items-baseline gap-2 font-mono text-[14px] text-white/40 hover:text-red-500 transition-colors duration-300 border-b border-white/10 pb-0.5"
+                                className="group inline-flex items-baseline gap-1.5 font-mono text-[11px] md:text-[12px] text-white/65 hover:text-red-500 transition-colors duration-300 border-b border-white/10 pb-0.5 leading-snug"
                             >
                                 {link.label}
-                                <span aria-hidden="true" className="text-red-500/50 group-hover:text-red-500">
+                                <span aria-hidden="true" className="text-red-500/60 group-hover:text-red-500">
                                     ↗
                                 </span>
                             </a>
@@ -885,6 +901,81 @@ const SlideCard = ({ slide }: { slide: Slide }) => (
         )}
     </article>
 );
+
+const NAV_ITEMS = [
+    { id: 'intro', label: 'INTRO' },
+    { id: 'parts', label: 'PARTS' },
+    { id: 'tools', label: 'TOOLS' },
+    { id: 'part-01', label: '01 LEAK' },
+    { id: 'part-02', label: '02 TOOLS' },
+    { id: 'part-03', label: '03 BIG DATA' },
+    { id: 'part-04', label: '04 XINJIANG' },
+    { id: 'part-05', label: '05 GAZA' },
+    { id: 'part-06', label: '06 MOROCCO' },
+    { id: 'legal', label: 'LEGAL' },
+    { id: 'conclusion', label: 'CONCLUSION' },
+    { id: 'sources', label: 'SOURCES' },
+    { id: 'data-detective', label: 'DETECTIVE' },
+];
+
+const NavBar = () => {
+    const [active, setActive] = useState('intro');
+
+    useEffect(() => {
+        let raf = 0;
+        const update = () => {
+            raf = 0;
+            let current = NAV_ITEMS[0].id;
+            for (const item of NAV_ITEMS) {
+                const el = document.getElementById(item.id);
+                if (!el) continue;
+                if (el.getBoundingClientRect().top <= 80) current = item.id;
+            }
+            setActive(current);
+        };
+        const onScroll = () => {
+            if (!raf) raf = requestAnimationFrame(update);
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll);
+        update();
+        return () => {
+            window.removeEventListener('scroll', onScroll);
+            window.removeEventListener('resize', onScroll);
+            if (raf) cancelAnimationFrame(raf);
+        };
+    }, []);
+
+    return (
+        <nav className="fixed top-0 left-0 w-full h-12 z-50 bg-black/85 backdrop-blur-md border-b border-white/10 flex items-center">
+            <a
+                href="#intro"
+                className="hidden xl:flex items-center gap-2 pl-4 pr-3 shrink-0 font-mono text-[12px] font-bold tracking-[0.2em] text-white uppercase"
+            >
+                <span className="w-2 h-2 bg-red-600 animate-pulse inline-block" />
+                EVERYONE IS WATCHING
+            </a>
+            <div className="flex-1 min-w-0 overflow-x-auto no-scrollbar flex items-center h-full">
+                {NAV_ITEMS.map((item) => (
+                    <a
+                        key={item.id}
+                        href={`#${item.id}`}
+                        className={`shrink-0 h-full flex items-center px-3 font-mono text-[11px] md:text-[12px] font-bold tracking-[0.18em] uppercase border-b-2 transition-colors duration-200 ${
+                            active === item.id
+                                ? 'text-white border-red-600 bg-white/[0.06]'
+                                : 'text-white/50 border-transparent hover:text-white'
+                        }`}
+                    >
+                        {item.label}
+                    </a>
+                ))}
+            </div>
+            <span className="hidden md:flex items-center pr-4 pl-2 shrink-0 font-mono text-[11px] font-bold tracking-[0.2em] text-red-500 uppercase animate-pulse">
+                RECORDING...
+            </span>
+        </nav>
+    );
+};
 
 export default function RussianSamuraiPage() {
     return (
@@ -898,244 +989,217 @@ export default function RussianSamuraiPage() {
                 }}
             ></div>
 
-            <header className="fixed top-0 left-0 w-full p-6 md:p-8 z-50 mix-blend-difference flex justify-between items-start font-mono text-[14px] md:text-lg">
-                <div>
-                    <p>PROTOCOL</p>
-                    <p>EVERYONE_WATCHES</p>
-                </div>
-                <div className="text-right">
-                    <p>RABAT // MOSCOW</p>
-                    <p className="animate-pulse text-red-500">RECORDING...</p>
-                </div>
-            </header>
+            <NavBar />
 
-            <section className="relative h-[200vh]">
-                <div className="sticky top-0 h-screen flex flex-col items-center justify-center overflow-hidden px-6">
+            <section id="intro" className="relative h-[100svh] pt-12 flex flex-col items-center justify-center overflow-hidden px-4">
                 <div className="absolute inset-0 flex items-center justify-center opacity-[0.06] pointer-events-none">
                     <span className="text-[30vw] font-bold leading-none tracking-tighter blur-sm text-red-600">WATCH</span>
                 </div>
                 <div className="absolute inset-x-0 bottom-0 h-[40%] pointer-events-none bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
-                <div className="relative z-10 text-center space-y-5 md:space-y-7 flex flex-col items-center [text-shadow:0_0_48px_rgba(0,0,0,0.95),0_0_18px_rgba(0,0,0,0.8)]">
+                <div className="relative z-10 text-center space-y-4 md:space-y-6 flex flex-col items-center [text-shadow:0_0_48px_rgba(0,0,0,0.95),0_0_18px_rgba(0,0,0,0.8)]">
                     <TypeReveal
                         text="Scroll to Initialize"
                         start="top bottom"
-                        className="font-mono text-red-500 text-[14px] md:text-lg tracking-[0.5em] uppercase block"
+                        className="font-mono text-[13px] md:text-lg font-bold text-white tracking-[0.5em] uppercase block"
                     />
-                    <RevealUp delay={0.2} start="top bottom" className="text-5xl sm:text-7xl md:text-9xl font-black uppercase tracking-tighter">
+                    <RevealUp delay={0.2} start="top bottom" className="text-4xl sm:text-7xl md:text-9xl font-black uppercase tracking-tighter text-white">
                         EVERYONE <br />
-                        <span className="text-transparent stroke-text">IS WATCHING</span>
+                        <span className="text-white">IS WATCHING</span>
                     </RevealUp>
-                    <RevealUp delay={0.5} start="top bottom" className="font-mono text-[14px] md:text-base text-white/40 tracking-[0.3em] uppercase">
+                    <RevealUp delay={0.5} start="top bottom" className="font-mono text-[13px] md:text-base font-bold text-white/70 tracking-[0.3em] uppercase">
                         <span className="block sm:inline">18 slides · six parts</span>
                         <span className="hidden sm:inline"> · </span>
                         <span className="block sm:inline">20 minutes · 11 Dec 2026</span>
                     </RevealUp>
                 </div>
-                <div className="absolute left-1/2 -translate-x-1/2 bottom-7 md:bottom-10 flex flex-col items-center gap-3 pointer-events-none">
-                    <span className="font-mono text-[13px] md:text-[14px] tracking-[0.45em] text-white/40 uppercase">Scroll</span>
-                    <div className="w-px h-12 md:h-16 bg-gradient-to-b from-white to-transparent animate-[cue_2.2s_ease-in-out_infinite]" />
-                </div>
+                <div className="absolute left-1/2 -translate-x-1/2 bottom-5 md:bottom-8 flex flex-col items-center gap-2 pointer-events-none">
+                    <span className="font-mono text-[12px] md:text-[13px] font-bold tracking-[0.45em] text-white/60 uppercase">Scroll</span>
+                    <div className="w-px h-10 md:h-14 bg-gradient-to-b from-white to-transparent animate-[cue_2.2s_ease-in-out_infinite]" />
                 </div>
             </section>
 
-            <section className="min-h-[40vh] flex items-center justify-center relative z-10 px-8 py-16 md:py-24">
-                <div className="max-w-5xl mx-auto text-center space-y-8 flex flex-col items-center">
+            <section className="relative z-10 h-[100svh] pt-12 flex items-center justify-center px-4 md:px-8 overflow-y-auto">
+                <div className="w-full text-center space-y-6 flex flex-col items-center">
                     <RevealUp delay={0}>
                         <div className="w-16 h-1 bg-red-600 mx-auto"></div>
                     </RevealUp>
-                    <h3 className="text-2xl md:text-5xl font-mono text-white/90 leading-tight uppercase font-medium tracking-tight">
+                    <h3 className="text-xl sm:text-2xl md:text-4xl lg:text-5xl font-mono font-bold text-white leading-tight uppercase tracking-tight">
                         <TypeReveal text="SURVEILLANCE IS BOTH STATE AND CORPORATE. KNOWLEDGE IS POWER, AND KNOWLEDGE IS REVENUE. WE NORMALISED IT BY CLICKING ACCEPT WITHOUT READING." />
                     </h3>
                 </div>
             </section>
 
-            <section className="relative z-10 px-8 py-16 md:py-24" id="parts">
-                <div className="max-w-7xl mx-auto w-full">
-                    <RevealUp>
-                        <p className="font-mono text-base text-red-500 tracking-[0.5em] uppercase mb-10">SIX PARTS // 18 SLIDES</p>
-                    </RevealUp>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-white/10">
-                        {PARTS.map((part) => (
+            <section id="parts" className="relative z-10 h-[100svh] pt-12 flex flex-col px-3 md:px-5 py-2 gap-2 overflow-y-auto">
+                <RevealUp>
+                    <p className="font-mono text-[13px] md:text-sm font-bold text-white tracking-[0.4em] uppercase">SIX PARTS // 18 SLIDES</p>
+                </RevealUp>
+                <div className="flex-1 min-h-0 grid grid-cols-2 lg:grid-cols-3 gap-px bg-white/10">
+                    {PARTS.map((part) => (
+                        <a
+                            key={part.no}
+                            href={`#part-${part.no}`}
+                            className="group bg-[#050505] p-2 md:p-6 hover:bg-white/[0.04] transition-colors duration-500 flex flex-col justify-between min-h-0 overflow-hidden"
+                        >
+                            <div className="flex items-baseline justify-between mb-2">
+                                <span className="text-2xl md:text-4xl font-black leading-none text-white/15 group-hover:text-red-600/60 transition-colors duration-500">
+                                    {part.no}
+                                </span>
+                                <span className="font-mono text-[11px] md:text-[12px] font-bold tracking-[0.3em] text-white/60">{part.tag}</span>
+                            </div>
+                            <p className="font-mono text-[13px] md:text-lg font-bold text-white leading-snug">{part.title}</p>
+                            <p className="font-mono text-[11px] md:text-[12px] text-white/40 mt-2">
+                                SLIDES {part.slides[0].no}–{part.slides[part.slides.length - 1].no}
+                            </p>
+                        </a>
+                    ))}
+                </div>
+
+                <RevealUp delay={0.1}>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-white/10">
+                        {[
+                            { label: 'LEGAL FRAMES', href: '#legal', note: 'MOROCCO · USA · CHINA' },
+                            { label: 'CONCLUSION', href: '#conclusion', note: 'SLIDE 18' },
+                            { label: 'SOURCES', href: '#sources', note: '13 REFERENCES' },
+                            { label: 'DATA DETECTIVE', href: '#data-detective', note: '12 CARDS' },
+                        ].map((item) => (
                             <a
-                                key={part.no}
-                                href={`#part-${part.no}`}
-                                className="group bg-[#050505] p-6 md:p-8 hover:bg-white/[0.03] transition-colors duration-500 block"
+                                key={item.href}
+                                href={item.href}
+                                className="group bg-[#050505] p-2 md:p-5 hover:bg-white/[0.04] transition-colors duration-500 flex items-baseline justify-between gap-3"
                             >
-                                <div className="flex items-baseline justify-between mb-4">
-                                    <span className="text-3xl md:text-4xl font-black leading-none text-white/10 group-hover:text-red-600/40 transition-colors duration-500">
-                                        {part.no}
-                                    </span>
-                                    <span className="font-mono text-[13px] tracking-[0.3em] text-white/30">{part.tag}</span>
-                                </div>
-                                <p className="font-mono text-base md:text-lg text-white/70 leading-snug group-hover:text-white transition-colors duration-500">
-                                    {part.title}
-                                </p>
-                                <p className="font-mono text-[14px] text-white/25 mt-3">
-                                    SLIDES {part.slides[0].no}–{part.slides[part.slides.length - 1].no}
-                                </p>
+                                <span className="font-mono text-[12px] md:text-[13px] font-bold tracking-[0.25em] text-white group-hover:text-red-500 transition-colors duration-500">
+                                    {item.label}
+                                </span>
+                                <span className="font-mono text-[11px] md:text-[12px] tracking-[0.15em] text-white/40">{item.note}</span>
                             </a>
                         ))}
                     </div>
-
-                    <RevealUp delay={0.1} className="mt-6">
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-white/10">
-                            {[
-                                { label: 'LEGAL FRAMES', href: '#legal', note: 'MOROCCO · USA · CHINA' },
-                                { label: 'CONCLUSION', href: '#conclusion', note: 'SLIDE 18' },
-                                { label: 'SOURCES', href: '#sources', note: '13 REFERENCES' },
-                                { label: 'DATA DETECTIVE', href: '#data-detective', note: '12 CARDS' },
-                            ].map((item) => (
-                                <a
-                                    key={item.href}
-                                    href={item.href}
-                                    className="group bg-[#050505] p-5 md:p-6 hover:bg-white/[0.03] transition-colors duration-500 flex items-baseline justify-between gap-4"
-                                >
-                                    <span className="font-mono text-[14px] tracking-[0.3em] text-white/70 group-hover:text-red-500 transition-colors duration-500">
-                                        {item.label}
-                                    </span>
-                                    <span className="font-mono text-[13px] tracking-[0.2em] text-white/25">{item.note}</span>
-                                </a>
-                            ))}
-                        </div>
-                    </RevealUp>
-                </div>
+                </RevealUp>
             </section>
 
-            <section className="min-h-[50vh] relative z-10 py-16 px-8 flex flex-col justify-center">
-                <div className="max-w-7xl mx-auto w-full">
-                    <h2 className="text-5xl md:text-7xl font-black uppercase mb-12 md:mb-16 text-center tracking-tighter">
-                        SYSTEM FUNCTIONS
-                        <span className="text-lg font-mono text-red-500 tracking-[0.5em] block mt-4">TOOLS OF SURVEILLANCE</span>
-                    </h2>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        {FEATURES.map((feature, i) => (
-                            <div
-                                key={feature.title}
-                                className="group relative border border-white/10 p-8 md:p-12 hover:bg-white/[0.02] transition-colors duration-500 overflow-hidden cursor-default"
-                            >
-                                <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-red-600 to-transparent opacity-0 -translate-x-full group-hover:opacity-100 group-hover:translate-x-full transition-all duration-1000 ease-in-out"></div>
-                                <div className="absolute top-0 bottom-0 left-0 w-[1px] bg-gradient-to-b from-transparent via-red-600 to-transparent opacity-0 -translate-y-full group-hover:opacity-100 group-hover:translate-y-full transition-all duration-1000 ease-in-out delay-100"></div>
-
-                                <h4 className="text-3xl md:text-5xl font-black uppercase mb-6 text-white group-hover:text-red-500 transition-colors duration-500">
-                                    <TypeReveal text={feature.title} />
-                                </h4>
-                                <p className="font-mono text-lg md:text-xl text-white/50 group-hover:text-white/80 transition-colors duration-500">
-                                    <TypeReveal text={feature.description} />
-                                </p>
-                                <div className="mt-12 text-base font-mono text-white/20 group-hover:text-red-500/50 transition-colors duration-500">
-                                    <RevealUp delay={0.4}>DIRECT ACCESS [0{i + 1}]</RevealUp>
-                                </div>
+            <section id="tools" className="relative z-10 h-[100svh] pt-12 flex flex-col px-3 md:px-5 py-3 gap-3 overflow-y-auto">
+                <h2 className="text-2xl md:text-5xl font-black uppercase text-white tracking-tighter text-center leading-none">
+                    SYSTEM FUNCTIONS
+                    <span className="text-[11px] md:text-sm font-mono font-bold text-white/60 tracking-[0.4em] block mt-2">TOOLS OF SURVEILLANCE</span>
+                </h2>
+                <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 gap-px bg-white/10">
+                    {FEATURES.map((feature, i) => (
+                        <div
+                            key={feature.title}
+                            className="group relative bg-[#050505] p-4 md:p-7 hover:bg-white/[0.03] transition-colors duration-500 overflow-hidden cursor-default flex flex-col justify-center"
+                        >
+                            <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-red-600 to-transparent opacity-0 -translate-x-full group-hover:opacity-100 group-hover:translate-x-full transition-all duration-1000 ease-in-out"></div>
+                            <h4 className="text-xl md:text-4xl font-black uppercase mb-2 md:mb-4 text-white leading-none">
+                                <TypeReveal text={feature.title} />
+                            </h4>
+                            <p className="font-mono text-[13px] md:text-lg font-medium text-white/80 leading-snug">
+                                <TypeReveal text={feature.description} />
+                            </p>
+                            <div className="mt-3 md:mt-6 text-[11px] md:text-sm font-mono font-bold text-white/40 group-hover:text-red-500 transition-colors duration-500">
+                                DIRECT ACCESS [0{i + 1}]
                             </div>
-                        ))}
-                    </div>
+                        </div>
+                    ))}
                 </div>
             </section>
 
-            {PARTS.map((part) => (
-                <section key={part.no} id={`part-${part.no}`} className="relative z-10">
-                    <SlicedImage src={part.img} title={part.tag} label={`PART ${part.no} // 06`} />
-
-                    <div className="max-w-7xl mx-auto w-full px-8">
-                        <div className="border-t border-white/10 pt-8 md:pt-10 pb-12">
+            {PARTS.map((part) => {
+                const cols = part.no === '05' ? 3 : part.slides.length;
+                const colClass = cols >= 4 ? 'lg:grid-cols-4' : cols === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2';
+                return (
+                    <section
+                        key={part.no}
+                        id={`part-${part.no}`}
+                        className="relative z-10 h-[100svh] pt-12 flex flex-col overflow-y-auto lg:overflow-hidden"
+                    >
+                        <div className="absolute inset-0 pointer-events-none">
+                            <img src={part.img} alt="" className="w-full h-full object-cover grayscale contrast-125 opacity-20" />
+                            <div className="absolute inset-0 bg-gradient-to-b from-[#050505]/80 via-[#050505]/90 to-[#050505]" />
+                        </div>
+                        <div className="relative flex flex-col flex-1 min-h-0 gap-2 md:gap-3 px-3 md:px-5 py-3">
                             <RevealUp>
-                                <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-6">
-                                    <div className="flex items-start gap-5">
-                                        <span className="text-5xl md:text-7xl font-black leading-none text-white/10">{part.no}</span>
-                                        <div>
-                                            <p className="font-mono text-[14px] tracking-[0.4em] text-red-500 uppercase mb-3">
+                                <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+                                    <div className="flex items-start gap-3 md:gap-4 min-w-0">
+                                        <span className="text-3xl md:text-5xl font-black leading-none text-white/15">{part.no}</span>
+                                        <div className="min-w-0">
+                                            <p className="font-mono text-[11px] md:text-[12px] font-bold tracking-[0.35em] text-red-500 uppercase">
                                                 PART {part.no} // {part.tag}
                                             </p>
-                                            <h3 className="text-3xl md:text-5xl font-black uppercase tracking-tighter leading-tight max-w-3xl">
+                                            <h3 className="text-lg md:text-3xl font-black uppercase tracking-tight leading-tight text-white">
                                                 {part.title}
                                             </h3>
                                         </div>
                                     </div>
-                                    <p className="font-mono text-[14px] text-white/25 whitespace-nowrap">
+                                    <p className="font-mono text-[11px] md:text-[12px] font-bold text-white/40 whitespace-nowrap">
                                         SLIDES {part.slides[0].no}–{part.slides[part.slides.length - 1].no}
                                     </p>
                                 </div>
                             </RevealUp>
-                            <RevealUp delay={0.1}>
-                                <p className="font-mono text-lg md:text-xl text-white/45 max-w-3xl leading-relaxed border-l border-red-600/50 pl-5">
+                            <RevealUp delay={0.05}>
+                                <p className="font-mono text-[12px] md:text-sm font-medium text-white/75 leading-snug border-l-2 border-red-600/60 pl-3">
                                     {part.summary}
                                 </p>
                             </RevealUp>
-                        </div>
-
-                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8 pb-16">
-                            {part.slides.map((slide) => (
-                                <RevealUp key={slide.no} className="h-full">
-                                    <SlideCard slide={slide} />
-                                </RevealUp>
-                            ))}
-                        </div>
-                    </div>
-
-                    {part.no === '05' && (
-                        <div className="border-y border-white/10 mt-4">
-                            <div className="max-w-7xl mx-auto w-full px-8 py-16 md:py-20">
-                                <RevealUp>
-                                    <p className="font-mono text-base text-red-500 tracking-[0.5em] uppercase mb-12">THE NUMBERS</p>
-                                </RevealUp>
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8">
-                                    {STATS.map((stat, i) => (
-                                        <RevealUp key={stat.value} delay={i * 0.1}>
-                                            <div className="border-t border-white/20 pt-6">
-                                                <span className="block text-7xl md:text-9xl font-black leading-none tracking-tighter">
+                            <div className={`grid grid-cols-1 md:grid-cols-2 ${colClass} lg:grid-rows-1 lg:flex-1 lg:min-h-0 gap-px bg-white/10`}>
+                                {part.slides.map((slide) => (
+                                    <div key={slide.no} className="h-full min-h-[280px] lg:min-h-0">
+                                        <SlideCard slide={slide} />
+                                    </div>
+                                ))}
+                                {part.no === '05' && (
+                                    <div className="bg-[#050505] p-3 md:p-5 flex flex-col justify-center gap-2 md:gap-3 min-h-0 overflow-y-auto no-scrollbar">
+                                        <p className="font-mono text-[11px] md:text-[12px] font-bold tracking-[0.35em] text-white uppercase">THE NUMBERS</p>
+                                        {STATS.map((stat) => (
+                                            <div key={stat.value} className="border-t border-white/20 pt-2">
+                                                <span className="block text-4xl md:text-6xl font-black leading-none tracking-tighter text-white">
                                                     {stat.value}
                                                 </span>
-                                                <span className="block mt-4 font-mono text-[14px] tracking-[0.3em] text-white/40 uppercase max-w-[26ch]">
+                                                <span className="block mt-1 font-mono text-[11px] md:text-[12px] font-bold tracking-[0.2em] text-white/60 uppercase">
                                                     {stat.label}
                                                 </span>
                                             </div>
-                                        </RevealUp>
-                                    ))}
-                                </div>
-                                <RevealUp delay={0.3} className="mt-12">
-                                    <p className="font-mono text-base text-white/30">
-                                        CPJ PRELIMINARY FINDINGS AND ANALYSIS, MARCH 2026. FIGURES ARE REVISED OVER TIME.
-                                    </p>
-                                </RevealUp>
+                                        ))}
+                                        <p className="font-mono text-[11px] text-white/45 leading-snug">
+                                            CPJ PRELIMINARY FINDINGS AND ANALYSIS, MARCH 2026. FIGURES ARE REVISED OVER TIME.
+                                        </p>
+                                    </div>
+                                )}
                             </div>
                         </div>
-                    )}
+                    </section>
+                );
+            })}
 
-                    {part.no === '05' && (
-                        <SlicedImage src="/art/press.jpg" title="PRESS" label="PRESS UNDER WATCH" compact />
-                    )}
-                </section>
-            ))}
-
-            <section id="legal" className="relative z-10">
-                <SlicedImage src="/art/law.jpg" title="LAW" label="LEGAL FRAMES // GLOBAL" compact />
-
-                <div className="max-w-7xl mx-auto w-full px-8 pb-20">
-                    <h2 className="text-4xl md:text-7xl font-black uppercase mb-12 md:mb-16 tracking-tighter">
+            <section id="legal" className="relative z-10 h-[100svh] pt-12 flex flex-col overflow-y-auto lg:overflow-hidden">
+                <div className="absolute inset-0 pointer-events-none">
+                    <img src="/art/law.jpg" alt="" className="w-full h-full object-cover grayscale contrast-125 opacity-15" />
+                    <div className="absolute inset-0 bg-gradient-to-b from-[#050505]/85 via-[#050505]/92 to-[#050505]" />
+                </div>
+                <div className="relative flex flex-col flex-1 min-h-0 gap-3 px-3 md:px-5 py-3">
+                    <h2 className="text-2xl md:text-4xl font-black uppercase text-white tracking-tighter leading-none">
                         LEGAL FRAMES
-                        <span className="text-lg font-mono text-red-500 tracking-[0.5em] block mt-4">ACROSS THE GLOBE</span>
+                        <span className="text-[11px] md:text-sm font-mono font-bold text-white/60 tracking-[0.4em] block mt-1">ACROSS THE GLOBE</span>
                     </h2>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-white/10">
+                    <div className="grid grid-cols-1 lg:grid-cols-3 lg:flex-1 lg:min-h-0 gap-px bg-white/10">
                         {LEGAL.map((block) => (
-                            <div key={block.en} className="bg-[#050505] p-8 md:p-10">
-                                <div className="flex items-baseline justify-between mb-8">
-                                    <h4 className="text-2xl md:text-3xl font-black uppercase tracking-tighter">{block.en}</h4>
-                                </div>
-                                <ul className="space-y-5">
+                            <div key={block.en} className="bg-[#050505]/90 p-3 md:p-5 overflow-y-auto no-scrollbar lg:min-h-0">
+                                <h4 className="text-lg md:text-2xl font-black uppercase tracking-tight text-white mb-3">{block.en}</h4>
+                                <ul className="space-y-2">
                                     {block.items.map((item, j) => (
-                                        <li key={j} className="border-t border-white/10 pt-4">
+                                        <li key={j} className="border-t border-white/10 pt-2">
                                             <a
                                                 href={item.href}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="group inline-flex items-baseline gap-2 font-mono text-[18px] text-white/80 leading-snug hover:text-red-500 transition-colors duration-300"
+                                                className="group inline-flex items-baseline gap-1.5 font-mono text-[13px] md:text-[14px] font-bold text-white leading-snug hover:text-red-500 transition-colors duration-300"
                                             >
                                                 {item.title}
-                                                <span aria-hidden="true" className="text-red-500/50 group-hover:text-red-500">
+                                                <span aria-hidden="true" className="text-red-500/70 group-hover:text-red-500">
                                                     ↗
                                                 </span>
                                             </a>
                                             {item.detail && (
-                                                <p className="font-mono text-[17px] text-white/40 mt-2 leading-relaxed">{item.detail}</p>
+                                                <p className="font-mono text-[11px] md:text-[12px] text-white/60 mt-1 leading-snug">{item.detail}</p>
                                             )}
                                         </li>
                                     ))}
@@ -1146,101 +1210,96 @@ export default function RussianSamuraiPage() {
                 </div>
             </section>
 
-            <section id="conclusion" className="relative z-10 px-8 py-20 md:py-28">
-                <div className="max-w-7xl mx-auto w-full">
-                    <RevealUp>
-                        <p className="font-mono text-base text-red-500 tracking-[0.5em] uppercase mb-6">SLIDE 18 // CONCLUSION</p>
-                    </RevealUp>
-                    <RevealUp delay={0.1}>
-                        <h2 className="text-4xl md:text-7xl font-black uppercase tracking-tighter leading-none max-w-4xl mb-12">
-                            WHAT DO YOU ACCEPT WITHOUT READING?
-                        </h2>
-                    </RevealUp>
-                    <ul className="space-y-4 max-w-3xl">
-                        {CONCLUSION.map((point, i) => (
-                            <li key={i} className="flex gap-4">
-                                <span className="font-mono text-[14px] text-red-600 pt-1">{`0${i + 1}`}</span>
-                                <p className="font-mono text-lg md:text-[18px] leading-relaxed text-white/50">{point}</p>
-                            </li>
-                        ))}
-                    </ul>
-                    <RevealUp delay={0.2} className="mt-10 border-l border-red-600/50 pl-5 max-w-3xl">
-                        <p className="font-mono text-base leading-relaxed text-white/35">
-                            Source: Understanding Digital Culture, p. 148. The chapter dates from about 2018, so Parts 1 to 3 are
-                            background and Parts 4 to 6 carry the current evidence.
-                        </p>
-                    </RevealUp>
-                </div>
+            <section id="conclusion" className="relative z-10 h-[100svh] pt-12 flex flex-col justify-center px-4 md:px-8 py-4 gap-3 md:gap-4 overflow-y-auto">
+                <RevealUp>
+                    <p className="font-mono text-[12px] md:text-sm font-bold text-white tracking-[0.4em] uppercase">SLIDE 18 // CONCLUSION</p>
+                </RevealUp>
+                <RevealUp delay={0.1}>
+                    <h2 className="text-3xl md:text-6xl font-black uppercase tracking-tighter leading-none text-white">
+                        WHAT DO YOU ACCEPT WITHOUT READING?
+                    </h2>
+                </RevealUp>
+                <ul className="space-y-2 md:space-y-3">
+                    {CONCLUSION.map((point, i) => (
+                        <li key={i} className="flex gap-3">
+                            <span className="font-mono text-[13px] md:text-[14px] font-bold text-red-500 pt-0.5">{`0${i + 1}`}</span>
+                            <p className="font-mono text-[14px] md:text-lg font-medium leading-snug text-white/85">{point}</p>
+                        </li>
+                    ))}
+                </ul>
+                <RevealUp delay={0.2} className="border-l-2 border-red-600/60 pl-4">
+                    <p className="font-mono text-[12px] md:text-sm leading-snug text-white/60">
+                        Source: Understanding Digital Culture, p. 148. The chapter dates from about 2018, so Parts 1 to 3 are
+                        background and Parts 4 to 6 carry the current evidence.
+                    </p>
+                </RevealUp>
             </section>
 
-            <section id="sources" className="relative z-10 px-8 py-20 md:py-24">
-                <div className="max-w-7xl mx-auto w-full">
-                    <RevealUp>
-                        <p className="font-mono text-base text-red-500 tracking-[0.5em] uppercase mb-12">SOURCES</p>
-                    </RevealUp>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-4">
-                        {SOURCES.map((source) => (
-                            <RevealUp key={source.href}>
-                                <a
-                                    href={source.href}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="block font-mono text-[17px] text-white/40 hover:text-red-500 transition-colors duration-300 border-b border-white/5 pb-3"
-                                >
-                                    {source.label}
-                                </a>
-                            </RevealUp>
-                        ))}
-                    </div>
-                    <RevealUp delay={0.2} className="mt-16">
-                        <p className="font-mono text-[14px] tracking-[0.3em] text-white/25 uppercase">
-                            Everyone Is Watching — Understanding Digital Culture, pp. 118–149 — 11 December 2026
-                        </p>
-                    </RevealUp>
-                </div>
-            </section>
-
-            <section id="data-detective" className="relative z-10 px-8 py-20 md:py-28">
-                <div className="max-w-7xl mx-auto w-full">
-                    <RevealUp>
-                        <p className="font-mono text-base text-red-500 tracking-[0.5em] uppercase mb-6">ACTIVITY // DATA DETECTIVE</p>
-                    </RevealUp>
-                    <RevealUp delay={0.1}>
-                        <h2 className="text-4xl md:text-7xl font-black uppercase tracking-tighter leading-none max-w-4xl mb-6">
-                            DATA DETECTIVE
-                        </h2>
-                    </RevealUp>
-                    <RevealUp delay={0.15}>
-                        <p className="font-mono text-base md:text-lg text-white/45 max-w-3xl leading-relaxed border-l border-red-600/50 pl-5 mb-12">
-                            Twelve cards. Three sections. Each card hides one answer behind a clue. Click to reveal. Each card carries a seven-minute timer.
-                        </p>
-                    </RevealUp>
-                    {DETECTIVE_SECTIONS.map((section) => (
-                        <div key={section.title} className="mb-16">
-                            <RevealUp>
-                                <h3 className="text-2xl md:text-4xl font-black uppercase tracking-tighter mb-6 text-white/90">
-                                    {section.title}
-                                    <span className="font-mono text-[13px] tracking-[0.3em] text-red-500/80 ml-4">{section.cards.length} CARDS</span>
-                                </h3>
-                            </RevealUp>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                                {section.cards.map((card, i) => (
-                                    <RevealUp key={i} delay={i * 0.05} className="h-full">
-                                        <DataDetectiveCard data={card.data} answer={card.answer} img={card.img} index={i} />
-                                    </RevealUp>
-                                ))}
-                            </div>
-                        </div>
+            <section id="sources" className="relative z-10 h-[100svh] pt-12 flex flex-col px-3 md:px-5 py-3 gap-3 overflow-y-auto">
+                <RevealUp>
+                    <p className="font-mono text-sm md:text-base font-bold text-white tracking-[0.4em] uppercase">SOURCES</p>
+                </RevealUp>
+                <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar grid grid-cols-1 md:grid-cols-2 gap-x-8 content-start">
+                    {SOURCES.map((source) => (
+                        <a
+                            key={source.href}
+                            href={source.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="block font-mono text-[13px] md:text-[14px] font-medium text-white/80 hover:text-red-500 transition-colors duration-300 border-b border-white/10 py-2 leading-snug"
+                        >
+                            {source.label}
+                        </a>
                     ))}
                 </div>
+                <p className="font-mono text-[11px] md:text-[12px] tracking-[0.25em] text-white/40 uppercase">
+                    Everyone Is Watching — Understanding Digital Culture, pp. 118–149 — 11 December 2026
+                </p>
             </section>
 
-            <footer className="h-[50vh] flex items-center justify-center bg-white text-black relative overflow-hidden px-8">
+            {DETECTIVE_SECTIONS.map((section, si) => (
+                <section
+                    key={section.title}
+                    id={si === 0 ? 'data-detective' : `detective-${si + 1}`}
+                    className="relative z-10 h-[100svh] pt-12 flex flex-col px-3 md:px-5 py-3 gap-2 md:gap-3 overflow-y-auto lg:overflow-hidden"
+                >
+                    {si === 0 && (
+                        <RevealUp>
+                            <div className="flex flex-wrap items-end justify-between gap-2">
+                                <div>
+                                    <p className="font-mono text-[11px] md:text-[12px] font-bold text-white tracking-[0.4em] uppercase">
+                                        ACTIVITY // DATA DETECTIVE
+                                    </p>
+                                    <h2 className="text-2xl md:text-4xl font-black uppercase tracking-tighter leading-none text-white">
+                                        DATA DETECTIVE
+                                    </h2>
+                                </div>
+                                <p className="font-mono text-[12px] md:text-sm font-medium text-white/75 max-w-xl leading-snug border-l-2 border-red-600/60 pl-3">
+                                    Twelve cards. Three sections. Each card hides one answer behind a clue. Click to reveal. Each card carries a seven-minute timer.
+                                </p>
+                            </div>
+                        </RevealUp>
+                    )}
+                    <div className="flex items-baseline gap-3">
+                        <h3 className="text-lg md:text-2xl font-black uppercase tracking-tight text-white">{section.title}</h3>
+                        <span className="font-mono text-[11px] md:text-[12px] font-bold tracking-[0.3em] text-red-500">
+                            {section.cards.length} CARDS
+                        </span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 lg:grid-rows-1 lg:flex-1 lg:min-h-0 gap-px bg-white/10">
+                        {section.cards.map((card, i) => (
+                            <DataDetectiveCard key={i} data={card.data} answer={card.answer} img={card.img} index={i} />
+                        ))}
+                    </div>
+                </section>
+            ))}
+
+            <footer className="h-[100svh] pt-12 flex items-center justify-center bg-white text-black relative overflow-hidden px-4">
                 <div className="text-center">
                     <h2 className="text-4xl md:text-8xl font-black uppercase mb-4 leading-none">
                         <TypeReveal text="WHAT DO YOU ACCEPT" />
                     </h2>
-                    <div className="font-mono text-lg">
+                    <div className="font-mono text-base md:text-lg font-bold">
                         <TypeReveal text="WITHOUT READING — END OF PROTOCOL" />
                     </div>
                 </div>
