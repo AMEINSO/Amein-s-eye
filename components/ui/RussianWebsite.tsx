@@ -334,6 +334,8 @@ const PARTS: Part[] = [
                     'CPJ also points to the labelling of journalists as "terrorists" without substantiated evidence and to drone strikes that suggest precise targeting.',
                 ],
                 note: 'Balance: the Israeli military has repeatedly denied targeting journalists.',
+                portrait: '/art/gaza-camera.webp',
+                portraitCaption: 'A worker installs a surveillance camera near the Dome of the Rock in Jerusalem.',
                 detail: [
                     'The argument rests on capability. An army that tracks phones and flies drones over a small area can identify a press vest and a known address.',
                     'Israel denies targeting journalists and says its strikes hit military targets. Present both claims; the sources are the evidence for the first.',
