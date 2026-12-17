@@ -1062,7 +1062,7 @@ const SideNav = () => {
                     hovered ? 'opacity-0' : 'opacity-100'
                 }`}
                 style={{
-                    top: `${((Math.max(activeIndex, 0) + 0.5) / SIDE_NAV_ITEMS.length) * 100}%`,
+                    top: `${17 + (Math.max(activeIndex, 0) + 0.5) * 34}px`,
                     transform: 'translateY(-50%)',
                     height: hovered ? 0 : 26,
                 }}
