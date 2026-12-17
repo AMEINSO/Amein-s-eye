@@ -1054,10 +1054,11 @@ const SideNav = () => {
             onBlur={() => setHovered(false)}
             className="fixed right-0 top-1/2 -translate-y-1/2 z-50 flex items-center pr-3 pl-6 py-10"
         >
+            <div className="relative flex items-center">
             {/* active marker on the thin resting rail */}
             <div
                 aria-hidden="true"
-                className={`pointer-events-none absolute right-[11px] w-[5px] rounded-full bg-red-500 shadow-[0_0_12px_rgba(239,68,68,0.9)] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`pointer-events-none absolute right-[-1px] z-10 w-[5px] rounded-full bg-red-500 shadow-[0_0_12px_rgba(239,68,68,0.9)] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     hovered ? 'opacity-0' : 'opacity-100'
                 }`}
                 style={{
@@ -1101,6 +1102,7 @@ const SideNav = () => {
                         );
                     })}
                 </div>
+            </div>
             </div>
         </nav>
     );
