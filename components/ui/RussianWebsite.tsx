@@ -547,7 +547,7 @@ const DETECTIVE_SECTIONS: { title: string; cards: { data: string; answer: string
     {
         title: 'Famous Figures',
         cards: [
-            { data: '14, 20, 05, Boeing 727, Chenna, Skhirat', answer: 'General Mohammed Oufkir', img: '/art/detective/05.webp' },
+            { data: '1971, 16, 08, 20, Boeing 727, Chenna, Skhirat', answer: 'General Mohammed Oufkir', img: '/art/detective/05.webp' },
             { data: 'Cairo, asteroid 296753, Doubt/faith, 09.10.31', answer: 'Dr Mustapha Kamal Mahmoud Houssein', img: '/art/detective/06.webp' },
             { data: 'Haddad, Ye all the love, 92, 150M, 11.20, civil war', answer: 'Nouhad Wadie Haddad aka Fairuz', img: '/art/detective/07.webp' },
             { data: '0033, Big screens, 59, 007, 2010, Lubna Azabal', answer: 'Denis Villeneuve', img: '/art/detective/08.webp' },
