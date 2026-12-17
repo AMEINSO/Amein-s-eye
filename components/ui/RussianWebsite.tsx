@@ -998,10 +998,119 @@ const SlideCard = ({ slide }: { slide: Slide }) => (
     </article>
 );
 
+const SIDE_NAV_ITEMS = [
+    { id: 'intro', label: 'INTRO' },
+    { id: 'parts', label: 'PARTS' },
+    { id: 'tools', label: 'SYSTEM FUNCTIONS' },
+    { id: 'part-01', label: '01 LEAK' },
+    { id: 'part-02', label: '02 TOOLS' },
+    { id: 'part-03', label: '03 BIG DATA' },
+    { id: 'part-04', label: '04 XINJIANG' },
+    { id: 'part-05', label: '05 GAZA' },
+    { id: 'part-06', label: '06 MOROCCO' },
+    { id: 'legal', label: 'LEGAL' },
+    { id: 'conclusion', label: 'CONCLUSION' },
+    { id: 'sources', label: 'SOURCES' },
+    { id: 'data-detective', label: 'DATA DETECTIVE' },
+];
+
+const SideNav = () => {
+    const [active, setActive] = useState('intro');
+    const [hovered, setHovered] = useState(false);
+
+    useEffect(() => {
+        let raf = 0;
+        const update = () => {
+            raf = 0;
+            let current = SIDE_NAV_ITEMS[0].id;
+            for (const item of SIDE_NAV_ITEMS) {
+                const el = document.getElementById(item.id);
+                if (!el) continue;
+                if (el.getBoundingClientRect().top <= 140) current = item.id;
+            }
+            setActive(current);
+        };
+        const onScroll = () => {
+            if (!raf) raf = requestAnimationFrame(update);
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll);
+        update();
+        return () => {
+            window.removeEventListener('scroll', onScroll);
+            window.removeEventListener('resize', onScroll);
+            if (raf) cancelAnimationFrame(raf);
+        };
+    }, []);
+
+    const activeIndex = SIDE_NAV_ITEMS.findIndex((i) => i.id === active);
+
+    return (
+        <nav
+            aria-label="Sections"
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
+            onFocus={() => setHovered(true)}
+            onBlur={() => setHovered(false)}
+            className="fixed right-0 top-1/2 -translate-y-1/2 z-50 flex items-center pr-3 pl-6 py-10"
+        >
+            {/* active marker on the thin resting rail */}
+            <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute right-[11px] w-[5px] rounded-full bg-red-500 shadow-[0_0_12px_rgba(239,68,68,0.9)] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    hovered ? 'opacity-0' : 'opacity-100'
+                }`}
+                style={{
+                    top: `${((Math.max(activeIndex, 0) + 0.5) / SIDE_NAV_ITEMS.length) * 100}%`,
+                    transform: 'translateY(-50%)',
+                    height: hovered ? 0 : 26,
+                }}
+            />
+            {/* expanding fluid glass rail */}
+            <div
+                className={`relative overflow-hidden rounded-[26px] border backdrop-blur-2xl transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    hovered
+                        ? 'w-60 border-white/15 bg-white/[0.06] opacity-100 shadow-[0_20px_60px_rgba(0,0,0,0.55),0_0_40px_rgba(220,38,38,0.10),inset_0_1px_0_rgba(255,255,255,0.22)]'
+                        : 'w-[3px] border-white/10 bg-white/15 opacity-80 shadow-[0_8px_24px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.18)]'
+                }`}
+            >
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/[0.12] via-white/[0.02] to-transparent" />
+                <div className="relative flex flex-col gap-0.5 px-3 py-4">
+                    {SIDE_NAV_ITEMS.map((item, i) => {
+                        const isActive = item.id === active;
+                        return (
+                            <a
+                                key={item.id}
+                                href={`#${item.id}`}
+                                className={`flex items-center gap-3 rounded-full px-3 py-[7px] font-mono text-[12px] tracking-[0.18em] whitespace-nowrap uppercase transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                                    hovered ? 'translate-x-0 opacity-100' : 'translate-x-6 opacity-0'
+                                } ${
+                                    isActive
+                                        ? 'bg-white/[0.08] text-white'
+                                        : 'text-white/45 hover:text-white hover:bg-white/[0.05]'
+                                }`}
+                                style={{ transitionDelay: hovered ? `${120 + i * 22}ms` : '0ms' }}
+                            >
+                                <span
+                                    className={`h-1.5 w-1.5 shrink-0 rounded-full transition-all duration-500 ${
+                                        isActive ? 'bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.9)] scale-125' : 'bg-white/25'
+                                    }`}
+                                />
+                                {item.label}
+                            </a>
+                        );
+                    })}
+                </div>
+            </div>
+        </nav>
+    );
+};
+
 export default function RussianSamuraiPage() {
     return (
         <main className="min-h-screen bg-[#050505] text-white font-sans selection:bg-red-600 selection:text-white">
             <EyeIntro />
+            <SideNav />
 
             <div
                 className="fixed inset-0 pointer-events-none z-0 opacity-[0.03]"
@@ -1021,7 +1130,7 @@ export default function RussianSamuraiPage() {
                 </div>
             </header>
 
-            <section className="relative h-[200vh]">
+            <section id="intro" className="relative h-[200vh]">
                 <div className="sticky top-0 h-screen flex flex-col items-center justify-center overflow-hidden px-6">
                 <div className="absolute inset-0 flex items-center justify-center opacity-[0.06] pointer-events-none">
                     <span className="text-[30vw] font-bold leading-none tracking-tighter blur-sm text-red-600">WATCH</span>
@@ -1113,7 +1222,7 @@ export default function RussianSamuraiPage() {
                 </div>
             </section>
 
-            <section className="min-h-[50vh] relative z-10 py-16 px-8 flex flex-col justify-center">
+            <section id="tools" className="min-h-[50vh] relative z-10 py-16 px-8 flex flex-col justify-center">
                 <div className="max-w-7xl mx-auto w-full">
                     <h2 className="text-5xl md:text-7xl font-black uppercase mb-12 md:mb-16 text-center tracking-tighter">
                         SYSTEM FUNCTIONS
